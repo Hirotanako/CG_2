@@ -444,7 +444,7 @@ float4 LightingPS(FsOut pin) : SV_Target0
     color = lerp(color, overlayLinear, shadowMask * wallMask * 0.82);
 #endif
 
-    color = color / (color + 1.0);
-    color = pow(saturate(color), 1.0 / 2.2);
+    // AtmosphereSystem consumes this linear HDR result. Scattering must happen
+    // before the single tone-map/gamma conversion in Atmosphere.hlsl.
     return float4(color, 1.f);
 }

@@ -50,6 +50,7 @@ public:
     GBuffer& GBufferTargets() { return m_gbuffer; }
 
     DirectX::XMFLOAT3 SunDirection() const { return m_sunDirection; }
+    void SetSunDirectionToSun(const DirectX::XMFLOAT3& directionToSun);
 
 private:
     void CreateLightingPipeline(ID3D12Device* device, const wchar_t* hlslPath);

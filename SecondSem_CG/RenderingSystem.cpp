@@ -102,7 +102,9 @@ void RenderingSystem::WriteDefaultLights()
     LightingCBGPU cb{};
     cb.lightCount = 3;
 
-    XMVECTOR sund = XMVector3Normalize(XMVectorSet(0.42f, 0.72f, 0.52f, 0.f));
+    // Stored direction is the direction in which sunlight travels. It points
+    // down from the sun; LightingPS negates it to obtain surface-to-sun L.
+    XMVECTOR sund = XMVector3Normalize(XMVectorSet(-0.42f, -0.72f, -0.52f, 0.f));
     cb.lights[0].type = LIGHT_DIR;
     XMStoreFloat4(&cb.lights[0].direction_cosOuter, sund);
     cb.lights[0].direction_cosOuter.w = 0.f;
@@ -218,7 +220,9 @@ void RenderingSystem::CreateLightingPipeline(ID3D12Device* device, const wchar_t
     pso.SampleMask = UINT_MAX;
     pso.PrimitiveTopologyType = D3D12_PRIMITIVE_TOPOLOGY_TYPE_TRIANGLE;
     pso.NumRenderTargets = 1;
-    pso.RTVFormats[0] = DXGI_FORMAT_R8G8B8A8_UNORM;
+    // Lighting stays linear and HDR until AtmosphereSystem applies scattering
+    // and tone mapping.
+    pso.RTVFormats[0] = DXGI_FORMAT_R16G16B16A16_FLOAT;
     pso.SampleDesc.Count = 1;
     pso.InputLayout.NumElements = 0;
     pso.InputLayout.pInputElementDescs = nullptr;
@@ -285,6 +289,21 @@ void RenderingSystem::UploadFrameConstants(
     const float iw = screenW > 0 ? 1.f / static_cast<float>(screenW) : 1.f;
     const float ih = screenH > 0 ? 1.f / static_cast<float>(screenH) : 1.f;
     cb->invScreen_pad = XMFLOAT4(iw, ih, 0.f, 0.f);
+}
+
+void RenderingSystem::SetSunDirectionToSun(const XMFLOAT3& directionToSun)
+{
+    XMVECTOR toSun = XMVector3Normalize(XMLoadFloat3(&directionToSun));
+    const XMVECTOR lightTravelDirection = XMVectorNegate(toSun);
+    XMStoreFloat3(&m_sunDirection, lightTravelDirection);
+    XMFLOAT4 direction{};
+    XMStoreFloat4(&direction, lightTravelDirection);
+    direction.w = 0.0f;
+    for (UINT frame = 0; frame < kFrameCount; ++frame)
+    {
+        auto* constants = reinterpret_cast<LightingCBGPU*>(m_lightingCBMapped[frame]);
+        constants->lights[0].direction_cosOuter = direction;
+    }
 }
 
 void RenderingSystem::DrawLightingPass(

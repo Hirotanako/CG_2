@@ -90,7 +90,7 @@
       <AdditionalLibraryDirectories>$(LibraryPath);%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
     </Link>
     <PostBuildEvent>
-      <Command>copy /Y "$(ProjectDir)Shaders.hlsl" "$(OutDir)" &amp;&amp; copy /Y "$(ProjectDir)Deferred.hlsl" "$(OutDir)" &amp;&amp; copy /Y "$(ProjectDir)Particles.hlsl" "$(OutDir)" &amp;&amp; copy /Y "$(ProjectDir)PostProcess.hlsl" "$(OutDir)" &amp;&amp; copy /Y "$(ProjectDir)Terrain.hlsl" "$(OutDir)" &amp;&amp; copy /Y "$(ProjectDir)TemporalAA.hlsl" "$(OutDir)" &amp;&amp; copy /Y "$(ProjectDir)FrustumDebug.hlsl" "$(OutDir)" &amp;&amp; xcopy /E /I /Y "$(ProjectDir)..\High" "$(OutDir)High"</Command>
+      <Command>copy /Y "$(ProjectDir)Shaders.hlsl" "$(OutDir)" &amp;&amp; copy /Y "$(ProjectDir)Deferred.hlsl" "$(OutDir)" &amp;&amp; copy /Y "$(ProjectDir)Particles.hlsl" "$(OutDir)" &amp;&amp; copy /Y "$(ProjectDir)PostProcess.hlsl" "$(OutDir)" &amp;&amp; copy /Y "$(ProjectDir)Terrain.hlsl" "$(OutDir)" &amp;&amp; copy /Y "$(ProjectDir)TemporalAA.hlsl" "$(OutDir)" &amp;&amp; copy /Y "$(ProjectDir)FrustumDebug.hlsl" "$(OutDir)" &amp;&amp; copy /Y "$(ProjectDir)Atmosphere.hlsl" "$(OutDir)" &amp;&amp; xcopy /E /I /Y "$(ProjectDir)..\High" "$(OutDir)High"</Command>
     </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
@@ -110,7 +110,7 @@
       <AdditionalLibraryDirectories>$(LibraryPath);%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
     </Link>
     <PostBuildEvent>
-      <Command>copy /Y "$(ProjectDir)Shaders.hlsl" "$(OutDir)" &amp;&amp; copy /Y "$(ProjectDir)Deferred.hlsl" "$(OutDir)" &amp;&amp; copy /Y "$(ProjectDir)Particles.hlsl" "$(OutDir)" &amp;&amp; copy /Y "$(ProjectDir)PostProcess.hlsl" "$(OutDir)" &amp;&amp; copy /Y "$(ProjectDir)Terrain.hlsl" "$(OutDir)" &amp;&amp; copy /Y "$(ProjectDir)TemporalAA.hlsl" "$(OutDir)" &amp;&amp; copy /Y "$(ProjectDir)FrustumDebug.hlsl" "$(OutDir)" &amp;&amp; xcopy /E /I /Y "$(ProjectDir)..\High" "$(OutDir)High"</Command>
+      <Command>copy /Y "$(ProjectDir)Shaders.hlsl" "$(OutDir)" &amp;&amp; copy /Y "$(ProjectDir)Deferred.hlsl" "$(OutDir)" &amp;&amp; copy /Y "$(ProjectDir)Particles.hlsl" "$(OutDir)" &amp;&amp; copy /Y "$(ProjectDir)PostProcess.hlsl" "$(OutDir)" &amp;&amp; copy /Y "$(ProjectDir)Terrain.hlsl" "$(OutDir)" &amp;&amp; copy /Y "$(ProjectDir)TemporalAA.hlsl" "$(OutDir)" &amp;&amp; copy /Y "$(ProjectDir)FrustumDebug.hlsl" "$(OutDir)" &amp;&amp; copy /Y "$(ProjectDir)Atmosphere.hlsl" "$(OutDir)" &amp;&amp; xcopy /E /I /Y "$(ProjectDir)..\High" "$(OutDir)High"</Command>
     </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
@@ -128,7 +128,7 @@
       <AdditionalLibraryDirectories>$(LibraryPath);%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
     </Link>
     <PostBuildEvent>
-      <Command>copy /Y "$(ProjectDir)Shaders.hlsl" "$(OutDir)" &amp;&amp; copy /Y "$(ProjectDir)Deferred.hlsl" "$(OutDir)" &amp;&amp; copy /Y "$(ProjectDir)Particles.hlsl" "$(OutDir)" &amp;&amp; copy /Y "$(ProjectDir)PostProcess.hlsl" "$(OutDir)" &amp;&amp; copy /Y "$(ProjectDir)Terrain.hlsl" "$(OutDir)" &amp;&amp; copy /Y "$(ProjectDir)TemporalAA.hlsl" "$(OutDir)" &amp;&amp; copy /Y "$(ProjectDir)FrustumDebug.hlsl" "$(OutDir)" &amp;&amp; xcopy /E /I /Y "$(ProjectDir)..\High" "$(OutDir)High"</Command>
+      <Command>copy /Y "$(ProjectDir)Shaders.hlsl" "$(OutDir)" &amp;&amp; copy /Y "$(ProjectDir)Deferred.hlsl" "$(OutDir)" &amp;&amp; copy /Y "$(ProjectDir)Particles.hlsl" "$(OutDir)" &amp;&amp; copy /Y "$(ProjectDir)PostProcess.hlsl" "$(OutDir)" &amp;&amp; copy /Y "$(ProjectDir)Terrain.hlsl" "$(OutDir)" &amp;&amp; copy /Y "$(ProjectDir)TemporalAA.hlsl" "$(OutDir)" &amp;&amp; copy /Y "$(ProjectDir)FrustumDebug.hlsl" "$(OutDir)" &amp;&amp; copy /Y "$(ProjectDir)Atmosphere.hlsl" "$(OutDir)" &amp;&amp; xcopy /E /I /Y "$(ProjectDir)..\High" "$(OutDir)High"</Command>
     </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
@@ -148,7 +148,7 @@
       <AdditionalLibraryDirectories>$(LibraryPath);%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
     </Link>
     <PostBuildEvent>
-      <Command>copy /Y "$(ProjectDir)Shaders.hlsl" "$(OutDir)" &amp;&amp; copy /Y "$(ProjectDir)Deferred.hlsl" "$(OutDir)" &amp;&amp; copy /Y "$(ProjectDir)Particles.hlsl" "$(OutDir)" &amp;&amp; copy /Y "$(ProjectDir)PostProcess.hlsl" "$(OutDir)" &amp;&amp; copy /Y "$(ProjectDir)Terrain.hlsl" "$(OutDir)" &amp;&amp; copy /Y "$(ProjectDir)TemporalAA.hlsl" "$(OutDir)" &amp;&amp; copy /Y "$(ProjectDir)FrustumDebug.hlsl" "$(OutDir)" &amp;&amp; xcopy /E /I /Y "$(ProjectDir)..\High" "$(OutDir)High"</Command>
+      <Command>copy /Y "$(ProjectDir)Shaders.hlsl" "$(OutDir)" &amp;&amp; copy /Y "$(ProjectDir)Deferred.hlsl" "$(OutDir)" &amp;&amp; copy /Y "$(ProjectDir)Particles.hlsl" "$(OutDir)" &amp;&amp; copy /Y "$(ProjectDir)PostProcess.hlsl" "$(OutDir)" &amp;&amp; copy /Y "$(ProjectDir)Terrain.hlsl" "$(OutDir)" &amp;&amp; copy /Y "$(ProjectDir)TemporalAA.hlsl" "$(OutDir)" &amp;&amp; copy /Y "$(ProjectDir)FrustumDebug.hlsl" "$(OutDir)" &amp;&amp; copy /Y "$(ProjectDir)Atmosphere.hlsl" "$(OutDir)" &amp;&amp; xcopy /E /I /Y "$(ProjectDir)..\High" "$(OutDir)High"</Command>
     </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemGroup>
@@ -163,6 +163,7 @@
     <ClCompile Include="TerrainSystem.cpp" />
     <ClCompile Include="TemporalAA.cpp" />
     <ClCompile Include="FrustumDebugRenderer.cpp" />
+    <ClCompile Include="AtmosphereSystem.cpp" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Shaders.hlsl" />
@@ -172,6 +173,7 @@
     <None Include="Terrain.hlsl" />
     <None Include="TemporalAA.hlsl" />
     <None Include="FrustumDebug.hlsl" />
+    <None Include="Atmosphere.hlsl" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="ParticleSystem.h" />
@@ -179,6 +181,7 @@
     <ClInclude Include="TerrainSystem.h" />
     <ClInclude Include="TemporalAA.h" />
     <ClInclude Include="FrustumDebugRenderer.h" />
+    <ClInclude Include="AtmosphereSystem.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

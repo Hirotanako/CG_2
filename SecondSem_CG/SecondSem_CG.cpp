@@ -13,6 +13,7 @@
 
 #include <wrl/client.h>
 
+#include "AtmosphereSystem.h"
 #include "ObjLoader.h"
 #include "FrustumDebugRenderer.h"
 #include "ParticleSystem.h"
@@ -66,6 +67,7 @@ constexpr UINT kTaaHistorySrv0 = 441;
 constexpr UINT kTaaHistorySrv1 = 442;
 constexpr UINT kMotionSrv = 443;
 constexpr UINT kDepthSrv = 444;
+constexpr UINT kAtmosphereSceneSrv = 445;
 // Chromatic aberration was the only post effect. Render lighting straight to
 // the swap-chain target to keep terrain silhouettes and colour bands crisp.
 constexpr bool kPostProcessEnabled = false;
@@ -145,6 +147,7 @@ PostProcessSystem g_postProcessSys;
 TerrainSystem g_terrainSys;
 TemporalAA g_temporalAA;
 FrustumDebugRenderer g_frustumDebug;
+AtmosphereSystem g_atmosphere;
 
 ComPtr<ID3D12DescriptorHeap> g_srvHeap;
 UINT g_srvDescriptorSize = 0;
@@ -275,6 +278,11 @@ std::wstring FrustumDebugShaderPath()
     return ExeDirectory() + L"FrustumDebug.hlsl";
 }
 
+std::wstring AtmosphereShaderPath()
+{
+    return ExeDirectory() + L"Atmosphere.hlsl";
+}
+
 std::filesystem::path FindHighDirectory()
 {
     const std::filesystem::path candidates[] = {
@@ -401,6 +409,7 @@ void ResizeSwapChain(UINT w, UINT h)
         g_renderSys.GBufferTargets().CreateDepthSrv(
             g_device.Get(), g_srvHeap.Get(), kDepthSrv, g_srvDescriptorSize);
         g_temporalAA.Resize(g_device.Get(), w, h, g_srvHeap.Get());
+        g_atmosphere.Resize(g_device.Get(), w, h, g_srvHeap.Get());
         g_temporalSample = 0;
         g_currentJitterUv = XMFLOAT2(0.0f, 0.0f);
         g_previousJitterUv = XMFLOAT2(0.0f, 0.0f);
@@ -1534,6 +1543,24 @@ void UpdateCamera(float dt)
     }
 }
 
+bool UpdateAtmosphereControls(float dt)
+{
+    float azimuth = 0.0f;
+    float elevation = 0.0f;
+    if ((GetAsyncKeyState(VK_LEFT) & 0x8000) != 0)
+        azimuth -= 0.65f * dt;
+    if ((GetAsyncKeyState(VK_RIGHT) & 0x8000) != 0)
+        azimuth += 0.65f * dt;
+    if ((GetAsyncKeyState(VK_DOWN) & 0x8000) != 0)
+        elevation -= 0.45f * dt;
+    if ((GetAsyncKeyState(VK_UP) & 0x8000) != 0)
+        elevation += 0.45f * dt;
+    if (azimuth == 0.0f && elevation == 0.0f)
+        return false;
+    g_atmosphere.RotateSun(azimuth, elevation);
+    return true;
+}
+
 void DrawScene(const XMMATRIX& viewProj)
 {
     if (!g_sceneReady)
@@ -1750,6 +1777,8 @@ void DrawFrame(float dt)
     const float previousCameraYaw = g_camYaw;
     const float previousCameraPitch = g_camPitch;
     UpdateCamera(dt);
+    if (UpdateAtmosphereControls(dt))
+        g_temporalAA.Invalidate();
     if (dt > 0.0f)
     {
         const XMVECTOR cameraDelta = XMVectorSubtract(
@@ -1798,6 +1827,10 @@ void DrawFrame(float dt)
         g_previousViewProjNoJitter = g_currentViewProjNoJitter;
     const XMMATRIX jitteredProj = ApplyProjectionJitter(proj, g_currentJitterUv);
     const XMMATRIX viewProj = view * jitteredProj;
+
+    // Keep direct light, cascaded shadows and the atmospheric sun disc in the
+    // same world-space direction.
+    g_renderSys.SetSunDirectionToSun(g_atmosphere.SunDirectionToSun());
 
     g_shadowSys.UpdateCascades(
         g_frameIndex, view, proj, renderCameraPosition,
@@ -1857,11 +1890,16 @@ void DrawFrame(float dt)
     // available with accumulation/jitter disabled as required by the lab.
     const bool runTemporalPass =
         g_temporalAA.Enabled() || g_temporalAA.MotionDebugEnabled();
-    const D3D12_CPU_DESCRIPTOR_HANDLE lightingRtv = runTemporalPass
-        ? g_temporalAA.BeginCurrent(g_cmdList.Get())
-        : rtv;
+    const D3D12_CPU_DESCRIPTOR_HANDLE lightingRtv =
+        g_atmosphere.BeginScene(g_cmdList.Get());
     g_renderSys.DrawLightingPass(
         g_cmdList.Get(), g_srvHeap.Get(), g_shadowSys, lightingRtv, g_width, g_height);
+    const D3D12_CPU_DESCRIPTOR_HANDLE atmosphereOutputRtv = runTemporalPass
+        ? g_temporalAA.BeginCurrent(g_cmdList.Get())
+        : rtv;
+    g_atmosphere.Apply(
+        g_cmdList.Get(), g_srvHeap.Get(), atmosphereOutputRtv, kDepthSrv,
+        g_frameIndex, viewProj, renderCameraPosition, g_width, g_height);
     if (runTemporalPass)
         g_temporalAA.Resolve(
             g_cmdList.Get(), g_srvHeap.Get(), rtv, kMotionSrv, kDepthSrv,
@@ -1893,14 +1931,18 @@ void DrawFrame(float dt)
     {
         titleUpdateAt = g_appTime + 0.25f;
         const TerrainSystem::Stats& stats = g_terrainSys.LastStats();
-        wchar_t title[256]{};
+        wchar_t title[512]{};
         swprintf_s(
             title,
-            L"CG2 | F: observer [%s] | T: TAA [%s] | M: motion [%s] | H: clamp [%s] | V: wire [%s] | C: culling [%s] | nodes: %u | triangles: %u | culled: %u",
+            L"CG2 | O: atmosphere [%s] | B: objects [%s] | G: %s | R %.1f | Mie %.1f | arrows: sun | F: observer [%s] | T: TAA [%s] | V: wire [%s] | C: culling [%s] | nodes: %u | triangles: %u | culled: %u",
+            g_atmosphere.Enabled() ? L"ON" : L"OFF",
+            g_atmosphere.ObjectAerialPerspectiveEnabled() ? L"ON" : L"OFF",
+            g_atmosphere.CurrentPreset() == AtmosphereSystem::Preset::Clean
+                ? L"clean" : L"dirty",
+            g_atmosphere.RayleighStrength(),
+            g_atmosphere.MieStrength(),
             g_observerCamera ? L"ON" : L"OFF",
             g_temporalAA.Enabled() ? L"ON" : L"OFF",
-            g_temporalAA.MotionDebugEnabled() ? L"ON" : L"OFF",
-            g_temporalAA.HistoryClampingEnabled() ? L"ON" : L"OFF",
             g_terrainSys.WireframeEnabled() ? L"ON" : L"OFF",
             g_terrainSys.CullingEnabled() ? L"ON" : L"OFF",
             stats.submittedNodes,
@@ -2007,6 +2049,9 @@ void InitD3D(HWND hwnd)
         g_device.Get(), g_width, g_height, g_srvHeap.Get(),
         kTaaCurrentSrv, kTaaHistorySrv0, kTaaHistorySrv1,
         g_srvDescriptorSize, TemporalShaderPath().c_str());
+    g_atmosphere.Init(
+        g_device.Get(), g_width, g_height, g_srvHeap.Get(),
+        kAtmosphereSceneSrv, g_srvDescriptorSize, AtmosphereShaderPath().c_str());
     std::wstring frustumDebugError;
     if (!g_frustumDebug.Init(
             g_device.Get(), FrustumDebugShaderPath().c_str(), frustumDebugError))
@@ -2086,6 +2131,31 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
                 g_observerCamera = !g_observerCamera;
                 g_temporalAA.Invalidate();
                 g_temporalSample = 0;
+            }
+            else if (wp == 'O')
+            {
+                g_atmosphere.ToggleEnabled();
+                g_temporalAA.Invalidate();
+            }
+            else if (wp == 'B')
+            {
+                g_atmosphere.ToggleObjectAerialPerspective();
+                g_temporalAA.Invalidate();
+            }
+            else if (wp == 'G')
+            {
+                g_atmosphere.CyclePreset();
+                g_temporalAA.Invalidate();
+            }
+            else if (wp == '1' || wp == '2')
+            {
+                g_atmosphere.AdjustRayleigh(wp == '1' ? -0.1f : 0.1f);
+                g_temporalAA.Invalidate();
+            }
+            else if (wp == '3' || wp == '4')
+            {
+                g_atmosphere.AdjustMie(wp == '3' ? -0.2f : 0.2f);
+                g_temporalAA.Invalidate();
             }
         }
         return 0;
