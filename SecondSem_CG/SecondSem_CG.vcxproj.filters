@@ -36,6 +36,9 @@
     <ClCompile Include="TemporalAA.cpp">
       <Filter>Исходные файлы</Filter>
     </ClCompile>
+    <ClCompile Include="RayTracingSystem.cpp">
+      <Filter>Исходные файлы</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <None Include="Deferred.hlsl">
@@ -53,6 +56,9 @@
     <None Include="TemporalAA.hlsl">
       <Filter>Файлы ресурсов</Filter>
     </None>
+    <None Include="RayTracing.hlsl">
+      <Filter>Файлы ресурсов</Filter>
+    </None>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="ParticleSystem.h">
@@ -65,6 +71,9 @@
       <Filter>Исходные файлы</Filter>
     </ClInclude>
     <ClInclude Include="TemporalAA.h">
+      <Filter>Исходные файлы</Filter>
+    </ClInclude>
+    <ClInclude Include="RayTracingSystem.h">
       <Filter>Исходные файлы</Filter>
     </ClInclude>
   </ItemGroup>

@@ -46,7 +46,11 @@ struct LightingCBGPU
     UINT lightCount = 0;
     UINT padHdr[3]{};
     LightGpu lights[8]{};
-    float tailPad[52]{}; // до 768 байт (выравнивание CB D3D12)
+    UINT rtShadowMode = 0;
+    UINT rtDebugVisibility = 0;
+    float rtSourceAngularRadius = 0.0f;
+    UINT rtSamplesPerPixel = 1;
+    float tailPad[48]{}; // до 768 байт (выравнивание CB D3D12)
 };
 
 static_assert(sizeof(LightingCBGPU) == 768);
@@ -303,6 +307,22 @@ void RenderingSystem::SetSunDirectionToSun(const XMFLOAT3& directionToSun)
     {
         auto* constants = reinterpret_cast<LightingCBGPU*>(m_lightingCBMapped[frame]);
         constants->lights[0].direction_cosOuter = direction;
+    }
+}
+
+void RenderingSystem::SetRayTracingShadowSettings(
+    UINT mode,
+    bool debugVisibility,
+    float sourceAngularRadius,
+    UINT samplesPerPixel)
+{
+    for (UINT frame = 0; frame < kFrameCount; ++frame)
+    {
+        auto* constants = reinterpret_cast<LightingCBGPU*>(m_lightingCBMapped[frame]);
+        constants->rtShadowMode = mode;
+        constants->rtDebugVisibility = debugVisibility ? 1u : 0u;
+        constants->rtSourceAngularRadius = sourceAngularRadius;
+        constants->rtSamplesPerPixel = samplesPerPixel;
     }
 }
 

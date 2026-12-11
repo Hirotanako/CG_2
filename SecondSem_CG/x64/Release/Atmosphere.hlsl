@@ -39,8 +39,6 @@ float RayleighPhase(float cosineTheta)
 
 float MiePhase(float cosineTheta, float g)
 {
-    // Cornette-Shanks, a stable Henyey-Greenstein-style approximation used
-    // for forward-scattering aerosols.
     const float g2 = g * g;
     const float denominator = max(1.0 + g2 - 2.0 * g * cosineTheta, 1e-3);
     return 3.0 / (8.0 * Pi) * (1.0 - g2) * (1.0 + cosineTheta * cosineTheta)
@@ -63,8 +61,6 @@ float3 ToneMap(float3 linearColor)
 
 float3 SunTransmittance(float3 betaRayleigh, float3 betaMie, float3 sunDirection)
 {
-    // 8.4 km and 1.25 km are the Rayleigh and aerosol zenith optical paths
-    // from the lecture. The air-mass term lengthens them near the horizon.
     const float airMass = 1.0 / max(sunDirection.y + 0.12, 0.08);
     return exp(-(betaRayleigh * 8.4 + betaMie * 1.25) * airMass);
 }

@@ -10,6 +10,13 @@
 
 using Microsoft::WRL::ComPtr;
 
+namespace
+{
+constexpr D3D12_RESOURCE_STATES kShaderResourceState =
+    D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE |
+    D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE;
+}
+
 static void GFThrow(HRESULT hr)
 {
     if (FAILED(hr))
@@ -57,7 +64,7 @@ void GBuffer::CreateTargets(ID3D12Device* device, UINT width, UINT height)
             &hp,
             D3D12_HEAP_FLAG_NONE,
             &rd,
-            D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE,
+            kShaderResourceState,
             &cv,
             IID_PPV_ARGS(&out)));
     };
@@ -82,7 +89,7 @@ void GBuffer::CreateTargets(ID3D12Device* device, UINT width, UINT height)
     dcv.Format = DXGI_FORMAT_D32_FLOAT;
     dcv.DepthStencil.Depth = 1.0f;
     GFThrow(device->CreateCommittedResource(
-        &hp, D3D12_HEAP_FLAG_NONE, &ds, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE,
+        &hp, D3D12_HEAP_FLAG_NONE, &ds, kShaderResourceState,
         &dcv, IID_PPV_ARGS(&m_depth)));
 
     D3D12_CPU_DESCRIPTOR_HANDLE rBase = m_rtvHeap->GetCPUDescriptorHandleForHeapStart();
@@ -158,11 +165,11 @@ static D3D12_RESOURCE_BARRIER Transition(
 void GBuffer::TransitionToRenderTargets(ID3D12GraphicsCommandList* cmd)
 {
     D3D12_RESOURCE_BARRIER bars[5] = {
-        Transition(m_albedo.Get(), D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE, D3D12_RESOURCE_STATE_RENDER_TARGET),
-        Transition(m_normal.Get(), D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE, D3D12_RESOURCE_STATE_RENDER_TARGET),
-        Transition(m_position.Get(), D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE, D3D12_RESOURCE_STATE_RENDER_TARGET),
-        Transition(m_motion.Get(), D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE, D3D12_RESOURCE_STATE_RENDER_TARGET),
-        Transition(m_depth.Get(), D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE, D3D12_RESOURCE_STATE_DEPTH_WRITE),
+        Transition(m_albedo.Get(), kShaderResourceState, D3D12_RESOURCE_STATE_RENDER_TARGET),
+        Transition(m_normal.Get(), kShaderResourceState, D3D12_RESOURCE_STATE_RENDER_TARGET),
+        Transition(m_position.Get(), kShaderResourceState, D3D12_RESOURCE_STATE_RENDER_TARGET),
+        Transition(m_motion.Get(), kShaderResourceState, D3D12_RESOURCE_STATE_RENDER_TARGET),
+        Transition(m_depth.Get(), kShaderResourceState, D3D12_RESOURCE_STATE_DEPTH_WRITE),
     };
     cmd->ResourceBarrier(5, bars);
 }
@@ -170,11 +177,11 @@ void GBuffer::TransitionToRenderTargets(ID3D12GraphicsCommandList* cmd)
 void GBuffer::TransitionToShaderResource(ID3D12GraphicsCommandList* cmd)
 {
     D3D12_RESOURCE_BARRIER bars[5] = {
-        Transition(m_albedo.Get(), D3D12_RESOURCE_STATE_RENDER_TARGET, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE),
-        Transition(m_normal.Get(), D3D12_RESOURCE_STATE_RENDER_TARGET, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE),
-        Transition(m_position.Get(), D3D12_RESOURCE_STATE_RENDER_TARGET, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE),
-        Transition(m_motion.Get(), D3D12_RESOURCE_STATE_RENDER_TARGET, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE),
-        Transition(m_depth.Get(), D3D12_RESOURCE_STATE_DEPTH_WRITE, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE),
+        Transition(m_albedo.Get(), D3D12_RESOURCE_STATE_RENDER_TARGET, kShaderResourceState),
+        Transition(m_normal.Get(), D3D12_RESOURCE_STATE_RENDER_TARGET, kShaderResourceState),
+        Transition(m_position.Get(), D3D12_RESOURCE_STATE_RENDER_TARGET, kShaderResourceState),
+        Transition(m_motion.Get(), D3D12_RESOURCE_STATE_RENDER_TARGET, kShaderResourceState),
+        Transition(m_depth.Get(), D3D12_RESOURCE_STATE_DEPTH_WRITE, kShaderResourceState),
     };
     cmd->ResourceBarrier(5, bars);
 }

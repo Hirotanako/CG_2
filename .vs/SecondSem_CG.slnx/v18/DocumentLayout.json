@@ -3,8 +3,8 @@
   "WorkspaceRootPath": "C:\\Users\\JdasK\\Desktop\\CG_2-main\\",
   "Documents": [
     {
-      "AbsoluteMoniker": "D:0:0:{8E6683BA-40C2-4DF6-81D8-344B1CCA09AB}|SecondSem_CG\\SecondSem_CG.vcxproj|C:\\Users\\JdasK\\Desktop\\CG_2-main\\SecondSem_CG\\AtmosphereSystem.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
-      "RelativeMoniker": "D:0:0:{8E6683BA-40C2-4DF6-81D8-344B1CCA09AB}|SecondSem_CG\\SecondSem_CG.vcxproj|solutionrelative:SecondSem_CG\\AtmosphereSystem.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
+      "AbsoluteMoniker": "D:0:0:{8E6683BA-40C2-4DF6-81D8-344B1CCA09AB}|SecondSem_CG\\SecondSem_CG.vcxproj|C:\\Users\\JdasK\\Desktop\\CG_2-main\\SecondSem_CG\\RayTracing.hlsl||{8B382828-6202-11D1-8870-0000F87579D2}",
+      "RelativeMoniker": "D:0:0:{8E6683BA-40C2-4DF6-81D8-344B1CCA09AB}|SecondSem_CG\\SecondSem_CG.vcxproj|solutionrelative:SecondSem_CG\\RayTracing.hlsl||{8B382828-6202-11D1-8870-0000F87579D2}"
     },
     {
       "AbsoluteMoniker": "D:0:0:{8E6683BA-40C2-4DF6-81D8-344B1CCA09AB}|SecondSem_CG\\SecondSem_CG.vcxproj|C:\\Users\\JdasK\\Desktop\\CG_2-main\\SecondSem_CG\\SecondSem_CG.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
@@ -15,8 +15,32 @@
       "RelativeMoniker": "D:0:0:{8E6683BA-40C2-4DF6-81D8-344B1CCA09AB}|SecondSem_CG\\SecondSem_CG.vcxproj|solutionrelative:SecondSem_CG\\TerrainSystem.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{8E6683BA-40C2-4DF6-81D8-344B1CCA09AB}|SecondSem_CG\\SecondSem_CG.vcxproj|C:\\Users\\JdasK\\Desktop\\CG_2-main\\SecondSem_CG\\TerrainSystem.h||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
-      "RelativeMoniker": "D:0:0:{8E6683BA-40C2-4DF6-81D8-344B1CCA09AB}|SecondSem_CG\\SecondSem_CG.vcxproj|solutionrelative:SecondSem_CG\\TerrainSystem.h||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
+      "AbsoluteMoniker": "D:0:0:{8E6683BA-40C2-4DF6-81D8-344B1CCA09AB}|SecondSem_CG\\SecondSem_CG.vcxproj|C:\\Users\\JdasK\\Desktop\\CG_2-main\\SecondSem_CG\\TemporalAA.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
+      "RelativeMoniker": "D:0:0:{8E6683BA-40C2-4DF6-81D8-344B1CCA09AB}|SecondSem_CG\\SecondSem_CG.vcxproj|solutionrelative:SecondSem_CG\\TemporalAA.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{8E6683BA-40C2-4DF6-81D8-344B1CCA09AB}|SecondSem_CG\\SecondSem_CG.vcxproj|C:\\Users\\JdasK\\Desktop\\CG_2-main\\SecondSem_CG\\PostProcessSystem.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
+      "RelativeMoniker": "D:0:0:{8E6683BA-40C2-4DF6-81D8-344B1CCA09AB}|SecondSem_CG\\SecondSem_CG.vcxproj|solutionrelative:SecondSem_CG\\PostProcessSystem.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{8E6683BA-40C2-4DF6-81D8-344B1CCA09AB}|SecondSem_CG\\SecondSem_CG.vcxproj|C:\\Users\\JdasK\\Desktop\\CG_2-main\\SecondSem_CG\\RenderingSystem.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
+      "RelativeMoniker": "D:0:0:{8E6683BA-40C2-4DF6-81D8-344B1CCA09AB}|SecondSem_CG\\SecondSem_CG.vcxproj|solutionrelative:SecondSem_CG\\RenderingSystem.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{8E6683BA-40C2-4DF6-81D8-344B1CCA09AB}|SecondSem_CG\\SecondSem_CG.vcxproj|C:\\Users\\JdasK\\Desktop\\CG_2-main\\SecondSem_CG\\Atmosphere.hlsl||{8B382828-6202-11D1-8870-0000F87579D2}",
+      "RelativeMoniker": "D:0:0:{8E6683BA-40C2-4DF6-81D8-344B1CCA09AB}|SecondSem_CG\\SecondSem_CG.vcxproj|solutionrelative:SecondSem_CG\\Atmosphere.hlsl||{8B382828-6202-11D1-8870-0000F87579D2}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{8E6683BA-40C2-4DF6-81D8-344B1CCA09AB}|SecondSem_CG\\SecondSem_CG.vcxproj|C:\\Users\\JdasK\\Desktop\\CG_2-main\\SecondSem_CG\\Shaders.hlsl||{8B382828-6202-11D1-8870-0000F87579D2}",
+      "RelativeMoniker": "D:0:0:{8E6683BA-40C2-4DF6-81D8-344B1CCA09AB}|SecondSem_CG\\SecondSem_CG.vcxproj|solutionrelative:SecondSem_CG\\Shaders.hlsl||{8B382828-6202-11D1-8870-0000F87579D2}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{8E6683BA-40C2-4DF6-81D8-344B1CCA09AB}|SecondSem_CG\\SecondSem_CG.vcxproj|C:\\Users\\JdasK\\Desktop\\CG_2-main\\SecondSem_CG\\GBuffer.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
+      "RelativeMoniker": "D:0:0:{8E6683BA-40C2-4DF6-81D8-344B1CCA09AB}|SecondSem_CG\\SecondSem_CG.vcxproj|solutionrelative:SecondSem_CG\\GBuffer.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{8E6683BA-40C2-4DF6-81D8-344B1CCA09AB}|SecondSem_CG\\SecondSem_CG.vcxproj|C:\\Users\\JdasK\\Desktop\\CG_2-main\\SecondSem_CG\\ParticleSystem.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
+      "RelativeMoniker": "D:0:0:{8E6683BA-40C2-4DF6-81D8-344B1CCA09AB}|SecondSem_CG\\SecondSem_CG.vcxproj|solutionrelative:SecondSem_CG\\ParticleSystem.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
     },
     {
       "AbsoluteMoniker": "D:0:0:{8E6683BA-40C2-4DF6-81D8-344B1CCA09AB}|SecondSem_CG\\SecondSem_CG.vcxproj|C:\\Users\\JdasK\\Desktop\\CG_2-main\\SecondSem_CG\\Terrain.hlsl||{8B382828-6202-11D1-8870-0000F87579D2}",
@@ -27,24 +51,28 @@
       "RelativeMoniker": "D:0:0:{8E6683BA-40C2-4DF6-81D8-344B1CCA09AB}|SecondSem_CG\\SecondSem_CG.vcxproj|solutionrelative:SecondSem_CG\\TextureUtil.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{8E6683BA-40C2-4DF6-81D8-344B1CCA09AB}|SecondSem_CG\\SecondSem_CG.vcxproj|C:\\Users\\JdasK\\Desktop\\CG_2-main\\SecondSem_CG\\GBuffer.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
-      "RelativeMoniker": "D:0:0:{8E6683BA-40C2-4DF6-81D8-344B1CCA09AB}|SecondSem_CG\\SecondSem_CG.vcxproj|solutionrelative:SecondSem_CG\\GBuffer.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{8E6683BA-40C2-4DF6-81D8-344B1CCA09AB}|SecondSem_CG\\SecondSem_CG.vcxproj|C:\\Users\\JdasK\\Desktop\\CG_2-main\\SecondSem_CG\\ObjLoader.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
-      "RelativeMoniker": "D:0:0:{8E6683BA-40C2-4DF6-81D8-344B1CCA09AB}|SecondSem_CG\\SecondSem_CG.vcxproj|solutionrelative:SecondSem_CG\\ObjLoader.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{8E6683BA-40C2-4DF6-81D8-344B1CCA09AB}|SecondSem_CG\\SecondSem_CG.vcxproj|C:\\Users\\JdasK\\Desktop\\CG_2-main\\SecondSem_CG\\RenderingSystem.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
-      "RelativeMoniker": "D:0:0:{8E6683BA-40C2-4DF6-81D8-344B1CCA09AB}|SecondSem_CG\\SecondSem_CG.vcxproj|solutionrelative:SecondSem_CG\\RenderingSystem.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
+      "AbsoluteMoniker": "D:0:0:{8E6683BA-40C2-4DF6-81D8-344B1CCA09AB}|SecondSem_CG\\SecondSem_CG.vcxproj|C:\\Users\\JdasK\\Desktop\\CG_2-main\\SecondSem_CG\\TemporalAA.hlsl||{8B382828-6202-11D1-8870-0000F87579D2}",
+      "RelativeMoniker": "D:0:0:{8E6683BA-40C2-4DF6-81D8-344B1CCA09AB}|SecondSem_CG\\SecondSem_CG.vcxproj|solutionrelative:SecondSem_CG\\TemporalAA.hlsl||{8B382828-6202-11D1-8870-0000F87579D2}"
     },
     {
       "AbsoluteMoniker": "D:0:0:{8E6683BA-40C2-4DF6-81D8-344B1CCA09AB}|SecondSem_CG\\SecondSem_CG.vcxproj|C:\\Users\\JdasK\\Desktop\\CG_2-main\\SecondSem_CG\\FrustumDebugRenderer.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
       "RelativeMoniker": "D:0:0:{8E6683BA-40C2-4DF6-81D8-344B1CCA09AB}|SecondSem_CG\\SecondSem_CG.vcxproj|solutionrelative:SecondSem_CG\\FrustumDebugRenderer.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{8E6683BA-40C2-4DF6-81D8-344B1CCA09AB}|SecondSem_CG\\SecondSem_CG.vcxproj|C:\\Users\\JdasK\\Desktop\\CG_2-main\\SecondSem_CG\\TemporalAA.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
-      "RelativeMoniker": "D:0:0:{8E6683BA-40C2-4DF6-81D8-344B1CCA09AB}|SecondSem_CG\\SecondSem_CG.vcxproj|solutionrelative:SecondSem_CG\\TemporalAA.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
+      "AbsoluteMoniker": "D:0:0:{8E6683BA-40C2-4DF6-81D8-344B1CCA09AB}|SecondSem_CG\\SecondSem_CG.vcxproj|C:\\Users\\JdasK\\Desktop\\CG_2-main\\SecondSem_CG\\FrustumDebug.hlsl||{8B382828-6202-11D1-8870-0000F87579D2}",
+      "RelativeMoniker": "D:0:0:{8E6683BA-40C2-4DF6-81D8-344B1CCA09AB}|SecondSem_CG\\SecondSem_CG.vcxproj|solutionrelative:SecondSem_CG\\FrustumDebug.hlsl||{8B382828-6202-11D1-8870-0000F87579D2}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{8E6683BA-40C2-4DF6-81D8-344B1CCA09AB}|SecondSem_CG\\SecondSem_CG.vcxproj|C:\\Users\\JdasK\\Desktop\\CG_2-main\\SecondSem_CG\\AtmosphereSystem.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
+      "RelativeMoniker": "D:0:0:{8E6683BA-40C2-4DF6-81D8-344B1CCA09AB}|SecondSem_CG\\SecondSem_CG.vcxproj|solutionrelative:SecondSem_CG\\AtmosphereSystem.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{8E6683BA-40C2-4DF6-81D8-344B1CCA09AB}|SecondSem_CG\\SecondSem_CG.vcxproj|C:\\Users\\JdasK\\Desktop\\CG_2-main\\SecondSem_CG\\TerrainSystem.h||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
+      "RelativeMoniker": "D:0:0:{8E6683BA-40C2-4DF6-81D8-344B1CCA09AB}|SecondSem_CG\\SecondSem_CG.vcxproj|solutionrelative:SecondSem_CG\\TerrainSystem.h||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{8E6683BA-40C2-4DF6-81D8-344B1CCA09AB}|SecondSem_CG\\SecondSem_CG.vcxproj|C:\\Users\\JdasK\\Desktop\\CG_2-main\\SecondSem_CG\\ObjLoader.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
+      "RelativeMoniker": "D:0:0:{8E6683BA-40C2-4DF6-81D8-344B1CCA09AB}|SecondSem_CG\\SecondSem_CG.vcxproj|solutionrelative:SecondSem_CG\\ObjLoader.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
     },
     {
       "AbsoluteMoniker": "D:0:0:{8E6683BA-40C2-4DF6-81D8-344B1CCA09AB}|SecondSem_CG\\SecondSem_CG.vcxproj|C:\\Users\\JdasK\\Desktop\\CG_2-main\\SecondSem_CG\\TemporalAA.h||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
@@ -53,22 +81,6 @@
     {
       "AbsoluteMoniker": "D:0:0:{8E6683BA-40C2-4DF6-81D8-344B1CCA09AB}|SecondSem_CG\\SecondSem_CG.vcxproj|C:\\Users\\JdasK\\Desktop\\CG_2-main\\SecondSem_CG\\Particles.hlsl||{8B382828-6202-11D1-8870-0000F87579D2}",
       "RelativeMoniker": "D:0:0:{8E6683BA-40C2-4DF6-81D8-344B1CCA09AB}|SecondSem_CG\\SecondSem_CG.vcxproj|solutionrelative:SecondSem_CG\\Particles.hlsl||{8B382828-6202-11D1-8870-0000F87579D2}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{8E6683BA-40C2-4DF6-81D8-344B1CCA09AB}|SecondSem_CG\\SecondSem_CG.vcxproj|C:\\Users\\JdasK\\Desktop\\CG_2-main\\SecondSem_CG\\TemporalAA.hlsl||{8B382828-6202-11D1-8870-0000F87579D2}",
-      "RelativeMoniker": "D:0:0:{8E6683BA-40C2-4DF6-81D8-344B1CCA09AB}|SecondSem_CG\\SecondSem_CG.vcxproj|solutionrelative:SecondSem_CG\\TemporalAA.hlsl||{8B382828-6202-11D1-8870-0000F87579D2}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{8E6683BA-40C2-4DF6-81D8-344B1CCA09AB}|SecondSem_CG\\SecondSem_CG.vcxproj|C:\\Users\\JdasK\\Desktop\\CG_2-main\\SecondSem_CG\\Shaders.hlsl||{8B382828-6202-11D1-8870-0000F87579D2}",
-      "RelativeMoniker": "D:0:0:{8E6683BA-40C2-4DF6-81D8-344B1CCA09AB}|SecondSem_CG\\SecondSem_CG.vcxproj|solutionrelative:SecondSem_CG\\Shaders.hlsl||{8B382828-6202-11D1-8870-0000F87579D2}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{8E6683BA-40C2-4DF6-81D8-344B1CCA09AB}|SecondSem_CG\\SecondSem_CG.vcxproj|C:\\Users\\JdasK\\Desktop\\CG_2-main\\SecondSem_CG\\FrustumDebug.hlsl||{8B382828-6202-11D1-8870-0000F87579D2}",
-      "RelativeMoniker": "D:0:0:{8E6683BA-40C2-4DF6-81D8-344B1CCA09AB}|SecondSem_CG\\SecondSem_CG.vcxproj|solutionrelative:SecondSem_CG\\FrustumDebug.hlsl||{8B382828-6202-11D1-8870-0000F87579D2}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{8E6683BA-40C2-4DF6-81D8-344B1CCA09AB}|SecondSem_CG\\SecondSem_CG.vcxproj|C:\\Users\\JdasK\\Desktop\\CG_2-main\\SecondSem_CG\\ParticleSystem.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
-      "RelativeMoniker": "D:0:0:{8E6683BA-40C2-4DF6-81D8-344B1CCA09AB}|SecondSem_CG\\SecondSem_CG.vcxproj|solutionrelative:SecondSem_CG\\ParticleSystem.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
     },
     {
       "AbsoluteMoniker": "D:0:0:{8E6683BA-40C2-4DF6-81D8-344B1CCA09AB}|SecondSem_CG\\SecondSem_CG.vcxproj|C:\\Users\\JdasK\\Desktop\\CG_2-main\\SecondSem_CG\\Deferred.hlsl||{8B382828-6202-11D1-8870-0000F87579D2}",
@@ -87,51 +99,51 @@
             {
               "$type": "Document",
               "DocumentIndex": 0,
-              "Title": "AtmosphereSystem.cpp",
-              "DocumentMoniker": "C:\\Users\\JdasK\\Desktop\\CG_2-main\\SecondSem_CG\\AtmosphereSystem.cpp",
-              "RelativeDocumentMoniker": "SecondSem_CG\\AtmosphereSystem.cpp",
-              "ToolTip": "C:\\Users\\JdasK\\Desktop\\CG_2-main\\SecondSem_CG\\AtmosphereSystem.cpp",
-              "RelativeToolTip": "SecondSem_CG\\AtmosphereSystem.cpp",
-              "ViewState": "AgIAAN4AAAAAAAAAAAAAABQBAAAjAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000677|",
-              "WhenOpened": "2026-11-20T17:20:46.136Z",
+              "Title": "RayTracing.hlsl",
+              "DocumentMoniker": "C:\\Users\\JdasK\\Desktop\\CG_2-main\\SecondSem_CG\\RayTracing.hlsl",
+              "RelativeDocumentMoniker": "SecondSem_CG\\RayTracing.hlsl",
+              "ToolTip": "C:\\Users\\JdasK\\Desktop\\CG_2-main\\SecondSem_CG\\RayTracing.hlsl",
+              "RelativeToolTip": "SecondSem_CG\\RayTracing.hlsl",
+              "ViewState": "AgIAAAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001001|",
+              "WhenOpened": "2026-12-11T05:17:46.646Z",
               "EditorCaption": ""
             },
             {
               "$type": "Document",
-              "DocumentIndex": 8,
+              "DocumentIndex": 4,
+              "Title": "PostProcessSystem.cpp",
+              "DocumentMoniker": "C:\\Users\\JdasK\\Desktop\\CG_2-main\\SecondSem_CG\\PostProcessSystem.cpp",
+              "RelativeDocumentMoniker": "SecondSem_CG\\PostProcessSystem.cpp",
+              "ToolTip": "C:\\Users\\JdasK\\Desktop\\CG_2-main\\SecondSem_CG\\PostProcessSystem.cpp",
+              "RelativeToolTip": "SecondSem_CG\\PostProcessSystem.cpp",
+              "ViewState": "AgIAABIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000677|",
+              "WhenOpened": "2026-12-02T00:17:24.199Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 6,
+              "Title": "Atmosphere.hlsl",
+              "DocumentMoniker": "C:\\Users\\JdasK\\Desktop\\CG_2-main\\SecondSem_CG\\Atmosphere.hlsl",
+              "RelativeDocumentMoniker": "SecondSem_CG\\Atmosphere.hlsl",
+              "ToolTip": "C:\\Users\\JdasK\\Desktop\\CG_2-main\\SecondSem_CG\\Atmosphere.hlsl",
+              "RelativeToolTip": "SecondSem_CG\\Atmosphere.hlsl",
+              "ViewState": "AgIAACoAAAAAAAAAAAAAAAYAAAAtAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001001|",
+              "WhenOpened": "2026-11-27T13:58:55.092Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 5,
               "Title": "RenderingSystem.cpp",
               "DocumentMoniker": "C:\\Users\\JdasK\\Desktop\\CG_2-main\\SecondSem_CG\\RenderingSystem.cpp",
               "RelativeDocumentMoniker": "SecondSem_CG\\RenderingSystem.cpp",
               "ToolTip": "C:\\Users\\JdasK\\Desktop\\CG_2-main\\SecondSem_CG\\RenderingSystem.cpp",
               "RelativeToolTip": "SecondSem_CG\\RenderingSystem.cpp",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAABgAAAASAAAAAAAAAA==",
+              "ViewState": "AgIAAEcBAAAAAAAAAAAAABgAAAASAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000677|",
               "WhenOpened": "2026-11-13T20:42:32.949Z"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 10,
-              "Title": "TemporalAA.cpp",
-              "DocumentMoniker": "C:\\Users\\JdasK\\Desktop\\CG_2-main\\SecondSem_CG\\TemporalAA.cpp",
-              "RelativeDocumentMoniker": "SecondSem_CG\\TemporalAA.cpp",
-              "ToolTip": "C:\\Users\\JdasK\\Desktop\\CG_2-main\\SecondSem_CG\\TemporalAA.cpp",
-              "RelativeToolTip": "SecondSem_CG\\TemporalAA.cpp",
-              "ViewState": "AgIAAAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000677|",
-              "WhenOpened": "2026-11-13T20:36:38.186Z"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 11,
-              "Title": "TemporalAA.h",
-              "DocumentMoniker": "C:\\Users\\JdasK\\Desktop\\CG_2-main\\SecondSem_CG\\TemporalAA.h",
-              "RelativeDocumentMoniker": "SecondSem_CG\\TemporalAA.h",
-              "ToolTip": "C:\\Users\\JdasK\\Desktop\\CG_2-main\\SecondSem_CG\\TemporalAA.h",
-              "RelativeToolTip": "SecondSem_CG\\TemporalAA.h",
-              "ViewState": "AgIAAAMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000680|",
-              "WhenOpened": "2026-11-13T20:36:32.209Z"
             },
             {
               "$type": "Document",
@@ -141,13 +153,13 @@
               "RelativeDocumentMoniker": "SecondSem_CG\\TerrainSystem.cpp",
               "ToolTip": "C:\\Users\\JdasK\\Desktop\\CG_2-main\\SecondSem_CG\\TerrainSystem.cpp",
               "RelativeToolTip": "SecondSem_CG\\TerrainSystem.cpp",
-              "ViewState": "AgIAAFQBAAAAAAAAAAAcwHIBAAAiAAAAAAAAAA==",
+              "ViewState": "AgIAAOsAAAAAAAAAAAAAAHIBAAAiAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000677|",
               "WhenOpened": "2026-11-13T18:44:18.832Z"
             },
             {
               "$type": "Document",
-              "DocumentIndex": 14,
+              "DocumentIndex": 7,
               "Title": "Shaders.hlsl",
               "DocumentMoniker": "C:\\Users\\JdasK\\Desktop\\CG_2-main\\SecondSem_CG\\Shaders.hlsl",
               "RelativeDocumentMoniker": "SecondSem_CG\\Shaders.hlsl",
@@ -159,19 +171,19 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 13,
+              "DocumentIndex": 12,
               "Title": "TemporalAA.hlsl",
               "DocumentMoniker": "C:\\Users\\JdasK\\Desktop\\CG_2-main\\SecondSem_CG\\TemporalAA.hlsl",
               "RelativeDocumentMoniker": "SecondSem_CG\\TemporalAA.hlsl",
               "ToolTip": "C:\\Users\\JdasK\\Desktop\\CG_2-main\\SecondSem_CG\\TemporalAA.hlsl",
               "RelativeToolTip": "SecondSem_CG\\TemporalAA.hlsl",
-              "ViewState": "AgIAACEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001001|",
               "WhenOpened": "2026-11-08T00:44:42.176Z"
             },
             {
               "$type": "Document",
-              "DocumentIndex": 9,
+              "DocumentIndex": 13,
               "Title": "FrustumDebugRenderer.cpp",
               "DocumentMoniker": "C:\\Users\\JdasK\\Desktop\\CG_2-main\\SecondSem_CG\\FrustumDebugRenderer.cpp",
               "RelativeDocumentMoniker": "SecondSem_CG\\FrustumDebugRenderer.cpp",
@@ -189,14 +201,13 @@
               "RelativeDocumentMoniker": "SecondSem_CG\\SecondSem_CG.cpp",
               "ToolTip": "C:\\Users\\JdasK\\Desktop\\CG_2-main\\SecondSem_CG\\SecondSem_CG.cpp",
               "RelativeToolTip": "SecondSem_CG\\SecondSem_CG.cpp",
-              "ViewState": "AgIAAI8HAAAAAAAAAAAAAKQHAAAAAAAAAAAAAA==",
+              "ViewState": "AgIAAJkAAAAAAAAAAAAAALEAAAAfAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000677|",
-              "WhenOpened": "2026-09-18T13:38:30.037Z",
-              "EditorCaption": ""
+              "WhenOpened": "2026-09-18T13:38:30.037Z"
             },
             {
               "$type": "Document",
-              "DocumentIndex": 3,
+              "DocumentIndex": 16,
               "Title": "TerrainSystem.h",
               "DocumentMoniker": "C:\\Users\\JdasK\\Desktop\\CG_2-main\\SecondSem_CG\\TerrainSystem.h",
               "RelativeDocumentMoniker": "SecondSem_CG\\TerrainSystem.h",
@@ -208,7 +219,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 15,
+              "DocumentIndex": 14,
               "Title": "FrustumDebug.hlsl",
               "DocumentMoniker": "C:\\Users\\JdasK\\Desktop\\CG_2-main\\SecondSem_CG\\FrustumDebug.hlsl",
               "RelativeDocumentMoniker": "SecondSem_CG\\FrustumDebug.hlsl",
@@ -220,43 +231,91 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 4,
+              "DocumentIndex": 10,
               "Title": "Terrain.hlsl",
               "DocumentMoniker": "C:\\Users\\JdasK\\Desktop\\CG_2-main\\SecondSem_CG\\Terrain.hlsl",
               "RelativeDocumentMoniker": "SecondSem_CG\\Terrain.hlsl",
               "ToolTip": "C:\\Users\\JdasK\\Desktop\\CG_2-main\\SecondSem_CG\\Terrain.hlsl",
               "RelativeToolTip": "SecondSem_CG\\Terrain.hlsl",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAABMAAAACAAAAAAAAAA==",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAEkAAABGAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001001|",
               "WhenOpened": "2026-11-08T00:22:54.873Z"
             },
             {
               "$type": "Document",
-              "DocumentIndex": 5,
+              "DocumentIndex": 11,
               "Title": "TextureUtil.cpp",
               "DocumentMoniker": "C:\\Users\\JdasK\\Desktop\\CG_2-main\\SecondSem_CG\\TextureUtil.cpp",
               "RelativeDocumentMoniker": "SecondSem_CG\\TextureUtil.cpp",
               "ToolTip": "C:\\Users\\JdasK\\Desktop\\CG_2-main\\SecondSem_CG\\TextureUtil.cpp",
               "RelativeToolTip": "SecondSem_CG\\TextureUtil.cpp",
-              "ViewState": "AgIAAG8CAAAAAAAAAAAcwIwCAABPAAAAAAAAAA==",
+              "ViewState": "AgIAAJkAAAAAAAAAAAAAAIwCAABPAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000677|",
               "WhenOpened": "2026-09-18T12:17:29.421Z"
             },
             {
               "$type": "Document",
-              "DocumentIndex": 16,
+              "DocumentIndex": 9,
               "Title": "ParticleSystem.cpp",
               "DocumentMoniker": "C:\\Users\\JdasK\\Desktop\\CG_2-main\\SecondSem_CG\\ParticleSystem.cpp",
               "RelativeDocumentMoniker": "SecondSem_CG\\ParticleSystem.cpp",
               "ToolTip": "C:\\Users\\JdasK\\Desktop\\CG_2-main\\SecondSem_CG\\ParticleSystem.cpp",
               "RelativeToolTip": "SecondSem_CG\\ParticleSystem.cpp",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "ViewState": "AgIAAJwBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000677|",
               "WhenOpened": "2026-09-18T12:16:47.868Z"
             },
             {
               "$type": "Document",
-              "DocumentIndex": 7,
+              "DocumentIndex": 8,
+              "Title": "GBuffer.cpp",
+              "DocumentMoniker": "C:\\Users\\JdasK\\Desktop\\CG_2-main\\SecondSem_CG\\GBuffer.cpp",
+              "RelativeDocumentMoniker": "SecondSem_CG\\GBuffer.cpp",
+              "ToolTip": "C:\\Users\\JdasK\\Desktop\\CG_2-main\\SecondSem_CG\\GBuffer.cpp",
+              "RelativeToolTip": "SecondSem_CG\\GBuffer.cpp",
+              "ViewState": "AgIAAOoAAAAAAAAAAAAAABMAAAAoAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000677|",
+              "WhenOpened": "2026-09-18T12:16:38.335Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 3,
+              "Title": "TemporalAA.cpp",
+              "DocumentMoniker": "C:\\Users\\JdasK\\Desktop\\CG_2-main\\SecondSem_CG\\TemporalAA.cpp",
+              "RelativeDocumentMoniker": "SecondSem_CG\\TemporalAA.cpp",
+              "ToolTip": "C:\\Users\\JdasK\\Desktop\\CG_2-main\\SecondSem_CG\\TemporalAA.cpp",
+              "RelativeToolTip": "SecondSem_CG\\TemporalAA.cpp",
+              "ViewState": "AgIAALYAAAAAAAAAAAAAAMUAAABLAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000677|",
+              "WhenOpened": "2026-11-13T20:36:38.186Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 18,
+              "Title": "TemporalAA.h",
+              "DocumentMoniker": "C:\\Users\\JdasK\\Desktop\\CG_2-main\\SecondSem_CG\\TemporalAA.h",
+              "RelativeDocumentMoniker": "SecondSem_CG\\TemporalAA.h",
+              "ToolTip": "C:\\Users\\JdasK\\Desktop\\CG_2-main\\SecondSem_CG\\TemporalAA.h",
+              "RelativeToolTip": "SecondSem_CG\\TemporalAA.h",
+              "ViewState": "AgIAAAMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000680|",
+              "WhenOpened": "2026-11-13T20:36:32.209Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 15,
+              "Title": "AtmosphereSystem.cpp",
+              "DocumentMoniker": "C:\\Users\\JdasK\\Desktop\\CG_2-main\\SecondSem_CG\\AtmosphereSystem.cpp",
+              "RelativeDocumentMoniker": "SecondSem_CG\\AtmosphereSystem.cpp",
+              "ToolTip": "C:\\Users\\JdasK\\Desktop\\CG_2-main\\SecondSem_CG\\AtmosphereSystem.cpp",
+              "RelativeToolTip": "SecondSem_CG\\AtmosphereSystem.cpp",
+              "ViewState": "AgIAAIoAAAAAAAAAAAAAABQBAAAjAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000677|",
+              "WhenOpened": "2026-11-20T17:20:46.136Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 17,
               "Title": "ObjLoader.cpp",
               "DocumentMoniker": "C:\\Users\\JdasK\\Desktop\\CG_2-main\\SecondSem_CG\\ObjLoader.cpp",
               "RelativeDocumentMoniker": "SecondSem_CG\\ObjLoader.cpp",
@@ -268,19 +327,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 6,
-              "Title": "GBuffer.cpp",
-              "DocumentMoniker": "C:\\Users\\JdasK\\Desktop\\CG_2-main\\SecondSem_CG\\GBuffer.cpp",
-              "RelativeDocumentMoniker": "SecondSem_CG\\GBuffer.cpp",
-              "ToolTip": "C:\\Users\\JdasK\\Desktop\\CG_2-main\\SecondSem_CG\\GBuffer.cpp",
-              "RelativeToolTip": "SecondSem_CG\\GBuffer.cpp",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAABMAAAAoAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000677|",
-              "WhenOpened": "2026-09-18T12:16:38.335Z"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 17,
+              "DocumentIndex": 20,
               "Title": "Deferred.hlsl",
               "DocumentMoniker": "C:\\Users\\JdasK\\Desktop\\CG_2-main\\SecondSem_CG\\Deferred.hlsl",
               "RelativeDocumentMoniker": "SecondSem_CG\\Deferred.hlsl",
@@ -292,7 +339,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 12,
+              "DocumentIndex": 19,
               "Title": "Particles.hlsl",
               "DocumentMoniker": "C:\\Users\\JdasK\\Desktop\\CG_2-main\\SecondSem_CG\\Particles.hlsl",
               "RelativeDocumentMoniker": "SecondSem_CG\\Particles.hlsl",

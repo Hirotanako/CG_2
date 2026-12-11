@@ -161,7 +161,7 @@ Texture2D GNormal : register(t1);
 Texture2D GPos : register(t2);
 Texture2DArray ShadowMap : register(t3);
 Texture2D EnvironmentMap : register(t4);
-Texture2D ShadowOverlayMap : register(t5);
+Texture2D<float> RayTracedVisibility : register(t5);
 SamplerState GSamp : register(s0);
 SamplerComparisonState ShadowSamp : register(s1);
 SamplerState EnvironmentSamp : register(s2);
@@ -171,7 +171,6 @@ SamplerState EnvironmentSamp : register(s2);
 #define LIGHT_SPOT 2
 #define MAX_LIGHTS 8
 #define MAX_CASCADES 4
-#define SHADOW_OVERLAY_ENABLED 0
 
 struct GpuLight
 {
@@ -190,6 +189,10 @@ cbuffer LightingCB : register(b0)
     uint LightCount;
     uint3 padHdr;
     GpuLight Lights[MAX_LIGHTS];
+    uint RtShadowMode;
+    uint RtDebugVisibility;
+    float RtSourceAngularRadius;
+    uint RtSamplesPerPixel;
 };
 
 cbuffer ShadowCB : register(b1)
@@ -343,6 +346,13 @@ float4 LightingPS(FsOut pin) : SV_Target0
     float3 N = normalRoughness.xyz;
     float roughness = clamp(normalRoughness.a, 0.045, 1.0);
     float3 P = GPos.Sample(GSamp, pin.uv).xyz;
+    const int2 visibilityPixel = int2(pin.pos.xy);
+    const float rayTracedVisibility = RtShadowMode == 0
+        ? 1.0
+        : RayTracedVisibility.Load(int3(visibilityPixel, 0));
+
+    if (RtDebugVisibility != 0)
+        return float4(rayTracedVisibility.xxx, 1.0);
 
     if (dot(N, N) < 1e-6f)
         return float4(alb, 1.f);
@@ -366,7 +376,7 @@ float4 LightingPS(FsOut pin) : SV_Target0
         if (Lg.type == LIGHT_DIR)
         {
             Ldir = normalize(-Lg.direction_cosOuter.xyz);
-            shadow = SampleShadowPCF(P, N, Ldir);
+            shadow = rayTracedVisibility;
             directionalShadowVisibility = min(directionalShadowVisibility, shadow);
         }
         else if (Lg.type == LIGHT_POINT)
@@ -422,27 +432,6 @@ float4 LightingPS(FsOut pin) : SV_Target0
         + prefilteredEnvironment * (ambientFresnel * environmentBrdf.x + environmentBrdf.y);
 
     float3 color = directLighting + ambient * 0.45;
-
-    // Use the existing PCF visibility as a soft mask. Robi is projected in
-    // world space so it stays attached to the wall when the camera moves.
-#if SHADOW_OVERLAY_ENABLED
-    const float3 absNormal = abs(N);
-    const float wallMask = smoothstep(0.72, 0.92, 1.0 - absNormal.y);
-    float2 overlayUv = absNormal.x > absNormal.z
-        ? float2(P.z, -P.y)
-        : float2(P.x, -P.y);
-    // One image tile per 5 world units. frac() makes the texture repeat
-    // independently on differently oriented vertical walls.
-    overlayUv = frac(overlayUv * 0.20);
-    float3 overlaySrgb = ShadowOverlayMap.Sample(GSamp, overlayUv).rgb;
-    float3 overlayLinear = pow(saturate(overlaySrgb), 2.2);
-    // Ignore the noisiest edge of the PCF penumbra: it changes with tiny
-    // sub-texel camera movements and previously made the full-screen image
-    // flash. The transition remains soft, but Robi appears only in a stable,
-    // sufficiently deep part of the shadow.
-    float shadowMask = smoothstep(0.35, 0.82, 1.0 - directionalShadowVisibility);
-    color = lerp(color, overlayLinear, shadowMask * wallMask * 0.82);
-#endif
 
     // AtmosphereSystem consumes this linear HDR result. Scattering must happen
     // before the single tone-map/gamma conversion in Atmosphere.hlsl.

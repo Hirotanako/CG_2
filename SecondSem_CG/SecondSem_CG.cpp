@@ -18,6 +18,7 @@
 #include "FrustumDebugRenderer.h"
 #include "ParticleSystem.h"
 #include "PostProcessSystem.h"
+#include "RayTracingSystem.h"
 #include "RenderingSystem.h"
 #include "ShadowSystem.h"
 #include "TerrainSystem.h"
@@ -25,6 +26,7 @@
 #include "TextureUtil.h"
 
 #include <algorithm>
+#include <array>
 #include <cfloat>
 #include <cctype>
 #include <cmath>
@@ -59,7 +61,7 @@ constexpr UINT kShadowSrvBase = 403;
 constexpr UINT kParticleSrvBase = 420;
 constexpr UINT kPostProcessSrvBase = 408;
 constexpr UINT kIblSrvBase = 410;
-constexpr UINT kShadowOverlaySrvBase = 411;
+constexpr UINT kRayTracingOutputSrv = 411;
 // ParticleSystem owns 420..435 (four directions * four descriptors).
 // Keep the temporal textures in a disjoint descriptor range.
 constexpr UINT kTaaCurrentSrv = 440;
@@ -68,10 +70,11 @@ constexpr UINT kTaaHistorySrv1 = 442;
 constexpr UINT kMotionSrv = 443;
 constexpr UINT kDepthSrv = 444;
 constexpr UINT kAtmosphereSceneSrv = 445;
+constexpr UINT kRayTracingTlasSrv = 446;
+constexpr UINT kRayTracingOutputUav = 447;
 // Chromatic aberration was the only post effect. Render lighting straight to
 // the swap-chain target to keep terrain silhouettes and colour bands crisp.
 constexpr bool kPostProcessEnabled = false;
-constexpr bool kShadowOverlayEnabled = false;
 constexpr UINT kCerberusMaterialSrvBase = 380;
 constexpr UINT kWoodMaterialSrvBase = 384;
 constexpr UINT kCbAlign = 512;
@@ -116,7 +119,7 @@ UINT g_width = kClientW;
 UINT g_height = kClientH;
 bool g_running = true;
 
-ComPtr<ID3D12Device> g_device;
+ComPtr<ID3D12Device5> g_device;
 ComPtr<ID3D12CommandQueue> g_queue;
 ComPtr<IDXGIFactory6> g_factory;
 ComPtr<IDXGISwapChain3> g_swapChain;
@@ -129,7 +132,7 @@ ComPtr<ID3D12DescriptorHeap> g_dsvHeap;
 ComPtr<ID3D12Resource> g_depthStencil;
 
 ComPtr<ID3D12CommandAllocator> g_cmdAlloc[kFrameCount];
-ComPtr<ID3D12GraphicsCommandList> g_cmdList;
+ComPtr<ID3D12GraphicsCommandList4> g_cmdList;
 
 ComPtr<ID3D12Fence> g_fence;
 UINT64 g_fenceValue = 0;
@@ -148,6 +151,12 @@ TerrainSystem g_terrainSys;
 TemporalAA g_temporalAA;
 FrustumDebugRenderer g_frustumDebug;
 AtmosphereSystem g_atmosphere;
+RayTracingSystem g_rayTracing;
+D3D12_RAYTRACING_TIER g_rayTracingTier = D3D12_RAYTRACING_TIER_NOT_SUPPORTED;
+RayTracedShadowMode g_rayTracedShadowMode = RayTracedShadowMode::Soft;
+bool g_rayTracedVisibilityDebug = false;
+float g_rtSourceAngularRadius = XMConvertToRadians(1.0f);
+UINT g_rtSamplesPerPixel = 4;
 
 ComPtr<ID3D12DescriptorHeap> g_srvHeap;
 UINT g_srvDescriptorSize = 0;
@@ -283,6 +292,11 @@ std::wstring AtmosphereShaderPath()
     return ExeDirectory() + L"Atmosphere.hlsl";
 }
 
+std::wstring RayTracingShaderPath()
+{
+    return ExeDirectory() + L"RayTracing.hlsl";
+}
+
 std::filesystem::path FindHighDirectory()
 {
     const std::filesystem::path candidates[] = {
@@ -410,6 +424,7 @@ void ResizeSwapChain(UINT w, UINT h)
             g_device.Get(), g_srvHeap.Get(), kDepthSrv, g_srvDescriptorSize);
         g_temporalAA.Resize(g_device.Get(), w, h, g_srvHeap.Get());
         g_atmosphere.Resize(g_device.Get(), w, h, g_srvHeap.Get());
+        g_rayTracing.Resize(g_device.Get(), g_srvHeap.Get(), w, h);
         g_temporalSample = 0;
         g_currentJitterUv = XMFLOAT2(0.0f, 0.0f);
         g_previousJitterUv = XMFLOAT2(0.0f, 0.0f);
@@ -1123,27 +1138,11 @@ bool LoadScene()
     }
     g_gpuTextures.push_back(g_environmentTexture);
 
-    // Robi is sampled by the deferred lighting pass and revealed only by the
-    // soft-shadow mask. Keep it next to the solution, project or executable.
-    const std::filesystem::path robiTexture =
-        kShadowOverlayEnabled ? FindRobiTexture() : std::filesystem::path{};
-    if (!kShadowOverlayEnabled)
-    {
-        Tex::WriteTexture2DSrv(
-            g_device.Get(), g_blackTexture.Get(), g_srvHeap.Get(),
-            kShadowOverlaySrvBase, g_srvDescriptorSize);
-    }
-    else if (robiTexture.empty() || !bindTextureSlot(kShadowOverlaySrvBase, robiTexture))
-    {
-        MessageBoxW(
-            g_hwnd,
-            L"Не удалось загрузить Robi.jpg. Изображение в тенях будет отключено.",
-            L"Shadow overlay",
-            MB_OK | MB_ICONWARNING);
-        Tex::WriteTexture2DSrv(
-            g_device.Get(), g_blackTexture.Get(), g_srvHeap.Get(),
-            kShadowOverlaySrvBase, g_srvDescriptorSize);
-    }
+    // Keep t5 valid before DXR initialization. RayTracingSystem replaces this
+    // white fallback with the real R8 visibility SRV.
+    Tex::WriteTexture2DSrv(
+        g_device.Get(), g_whiteTexture.Get(), g_srvHeap.Get(),
+        kRayTracingOutputSrv, g_srvDescriptorSize);
 
     ExecuteCommandList();
     uploadKeep.clear();
@@ -1876,6 +1875,24 @@ void DrawFrame(float dt)
 
     gb.TransitionToShaderResource(g_cmdList.Get());
 
+    // The G-buffer now contains world positions and normals. DXR uses those
+    // exact visible surface points as shadow-ray origins. Cerberus changes its
+    // world matrix every frame, so the TLAS is updated before tracing.
+    if (g_rayTracing.Ready())
+    {
+        const std::array<XMMATRIX, 4> rtTransforms = {
+            MeshWorldTransform(),
+            CerberusWorldTransform(g_appTime),
+            WoodRootWorldTransform(),
+            XMMatrixIdentity()};
+        g_rayTracing.UpdateAndDispatch(
+            g_cmdList.Get(), g_srvHeap.Get(), g_frameIndex,
+            rtTransforms.data(), static_cast<UINT>(rtTransforms.size()),
+            g_atmosphere.SunDirectionToSun(),
+            g_rayTracedShadowMode, g_rtSourceAngularRadius,
+            g_rtSamplesPerPixel);
+    }
+
     ComPtr<ID3D12Resource> backBuffer = g_renderTargets[g_frameIndex];
     const D3D12_RESOURCE_STATES rtBefore =
         g_swapSeenPresent[g_frameIndex] ? D3D12_RESOURCE_STATE_PRESENT : D3D12_RESOURCE_STATE_COMMON;
@@ -1886,6 +1903,11 @@ void DrawFrame(float dt)
     rtv.ptr += static_cast<SIZE_T>(g_frameIndex) * g_rtvDescriptorSize;
 
     g_renderSys.UploadFrameConstants(g_frameIndex, renderCameraPosition, g_width, g_height);
+    g_renderSys.SetRayTracingShadowSettings(
+        g_rayTracing.Ready() ? static_cast<UINT>(g_rayTracedShadowMode) : 0u,
+        g_rayTracing.Ready() && g_rayTracedVisibilityDebug,
+        g_rtSourceAngularRadius,
+        g_rtSamplesPerPixel);
     // Motion-vector inspection is a temporal diagnostic pass, but it must be
     // available with accumulation/jitter disabled as required by the lab.
     const bool runTemporalPass =
@@ -1931,10 +1953,19 @@ void DrawFrame(float dt)
     {
         titleUpdateAt = g_appTime + 0.25f;
         const TerrainSystem::Stats& stats = g_terrainSys.LastStats();
-        wchar_t title[512]{};
+        const wchar_t* rtMode = g_rayTracedShadowMode == RayTracedShadowMode::Disabled
+            ? L"NONE"
+            : (g_rayTracedShadowMode == RayTracedShadowMode::Hard ? L"HARD" : L"SOFT");
+        wchar_t title[768]{};
         swprintf_s(
             title,
-            L"CG2 | O: atmosphere [%s] | B: objects [%s] | G: %s | R %.1f | Mie %.1f | arrows: sun | F: observer [%s] | T: TAA [%s] | V: wire [%s] | C: culling [%s] | nodes: %u | triangles: %u | culled: %u",
+            L"CG2 | DXR [%s] | F1/F2/F3 RT shadow [%s] | J mask [%s] | +/- source %.2f deg | rays %u | TAA [%s] | O atmosphere [%s] | B objects [%s] | G %s | R %.1f | Mie %.1f | arrows sun | F observer [%s] | V wire [%s] | C culling [%s] | nodes %u | triangles %u | culled %u",
+            g_rayTracing.Ready() ? L"READY" : L"OFF",
+            rtMode,
+            g_rayTracedVisibilityDebug ? L"ON" : L"OFF",
+            XMConvertToDegrees(g_rtSourceAngularRadius),
+            g_rtSamplesPerPixel,
+            g_temporalAA.Enabled() ? L"ON" : L"OFF",
             g_atmosphere.Enabled() ? L"ON" : L"OFF",
             g_atmosphere.ObjectAerialPerspectiveEnabled() ? L"ON" : L"OFF",
             g_atmosphere.CurrentPreset() == AtmosphereSystem::Preset::Clean
@@ -1942,7 +1973,6 @@ void DrawFrame(float dt)
             g_atmosphere.RayleighStrength(),
             g_atmosphere.MieStrength(),
             g_observerCamera ? L"ON" : L"OFF",
-            g_temporalAA.Enabled() ? L"ON" : L"OFF",
             g_terrainSys.WireframeEnabled() ? L"ON" : L"OFF",
             g_terrainSys.CullingEnabled() ? L"ON" : L"OFF",
             stats.submittedNodes,
@@ -1977,12 +2007,32 @@ void InitD3D(HWND hwnd)
         adapter->GetDesc1(&desc);
         if (desc.Flags & DXGI_ADAPTER_FLAG_SOFTWARE)
             continue;
-        if (SUCCEEDED(D3D12CreateDevice(adapter.Get(), D3D_FEATURE_LEVEL_11_0, IID_PPV_ARGS(&g_device))))
-            break;
+        ComPtr<ID3D12Device5> candidate;
+        if (SUCCEEDED(D3D12CreateDevice(
+                adapter.Get(), D3D_FEATURE_LEVEL_12_1,
+                IID_PPV_ARGS(&candidate))))
+        {
+            D3D12_FEATURE_DATA_D3D12_OPTIONS5 options{};
+            if (SUCCEEDED(candidate->CheckFeatureSupport(
+                    D3D12_FEATURE_D3D12_OPTIONS5,
+                    &options, sizeof(options))) &&
+                options.RaytracingTier >= D3D12_RAYTRACING_TIER_1_0)
+            {
+                g_rayTracingTier = options.RaytracingTier;
+                g_device = candidate;
+                break;
+            }
+        }
         adapter.Reset();
     }
     if (!g_device)
-        ThrowIfFailed(E_FAIL);
+    {
+        MessageBoxW(
+            hwnd,
+            L"Не найден GPU с Feature Level 12_1 и поддержкой DXR 1.0.",
+            L"DirectX Raytracing", MB_OK | MB_ICONERROR);
+        ThrowIfFailed(E_NOINTERFACE);
+    }
 
     D3D12_COMMAND_QUEUE_DESC queueDesc{};
     queueDesc.Type = D3D12_COMMAND_LIST_TYPE_DIRECT;
@@ -2088,8 +2138,58 @@ void InitD3D(HWND hwnd)
     g_particleSys.Init(
         g_device.Get(), g_cmdList.Get(), g_srvHeap.Get(), kParticleSrvBase,
         g_srvDescriptorSize, ParticleShaderPath().c_str(), ParticleEmitterPosition());
+    std::wstring rayTracingError;
+    std::array<RayTracingGeometryInput, 4> rtGeometry{};
+    auto fillRtGeometry = [](
+        RayTracingGeometryInput& destination,
+        ID3D12Resource* vertexBuffer,
+        const D3D12_VERTEX_BUFFER_VIEW& vbv,
+        ID3D12Resource* indexBuffer,
+        const D3D12_INDEX_BUFFER_VIEW& ibv,
+        const XMMATRIX& localToWorld) {
+        destination.VertexBuffer = vertexBuffer->GetGPUVirtualAddress();
+        destination.VertexCount = vbv.SizeInBytes / vbv.StrideInBytes;
+        destination.VertexStride = vbv.StrideInBytes;
+        destination.IndexBuffer = indexBuffer->GetGPUVirtualAddress();
+        destination.IndexCount = ibv.SizeInBytes /
+            (ibv.Format == DXGI_FORMAT_R16_UINT ? sizeof(uint16_t) : sizeof(uint32_t));
+        destination.IndexFormat = ibv.Format;
+        XMStoreFloat4x4(&destination.LocalToWorld, localToWorld);
+    };
+    const bool rtGeometryReady =
+        g_meshVB && g_meshIB && g_cerberusVB && g_cerberusIB &&
+        g_woodRootVB && g_woodRootIB && g_cubeVB && g_cubeIB;
+    if (rtGeometryReady)
+    {
+        fillRtGeometry(rtGeometry[0], g_meshVB.Get(), g_meshVbv,
+            g_meshIB.Get(), g_meshIbv, MeshWorldTransform());
+        fillRtGeometry(rtGeometry[1], g_cerberusVB.Get(), g_cerberusVbv,
+            g_cerberusIB.Get(), g_cerberusIbv, CerberusWorldTransform());
+        fillRtGeometry(rtGeometry[2], g_woodRootVB.Get(), g_woodRootVbv,
+            g_woodRootIB.Get(), g_woodRootIbv, WoodRootWorldTransform());
+        fillRtGeometry(rtGeometry[3], g_cubeVB.Get(), g_cubeVbv,
+            g_cubeIB.Get(), g_cubeIbv, XMMatrixIdentity());
+    }
+    else
+    {
+        rayTracingError = L"Не все vertex/index buffers сцены готовы для DXR.";
+    }
+
+    if (!rtGeometryReady || !g_rayTracing.Init(
+            g_device.Get(), g_cmdList.Get(), g_srvHeap.Get(),
+            kRayTracingTlasSrv, kRayTracingOutputUav, kRayTracingOutputSrv,
+            kDeferredSrvBase + 2u, kDeferredSrvBase + 1u,
+            g_srvDescriptorSize, g_width, g_height,
+            rtGeometry.data(), static_cast<UINT>(rtGeometry.size()),
+            RayTracingShaderPath().c_str(), rayTracingError))
+    {
+        MessageBoxW(
+            hwnd, rayTracingError.c_str(),
+            L"DirectX Raytracing", MB_OK | MB_ICONERROR);
+    }
     ExecuteCommandList();
     g_particleSys.ReleaseUploadResources();
+    g_rayTracing.ReleaseBuildResources();
 }
 
 void ShutdownD3D()
@@ -2111,7 +2211,31 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
             g_running = false;
         if ((lp & (1LL << 30)) == 0)
         {
-            if (wp == 'V')
+            if (wp == VK_F1 || wp == VK_F2 || wp == VK_F3)
+            {
+                g_rayTracedShadowMode = wp == VK_F1
+                    ? RayTracedShadowMode::Disabled
+                    : (wp == VK_F2 ? RayTracedShadowMode::Hard : RayTracedShadowMode::Soft);
+                g_temporalAA.Invalidate();
+                g_temporalSample = 0;
+            }
+            else if (wp == 'J')
+            {
+                g_rayTracedVisibilityDebug = !g_rayTracedVisibilityDebug;
+                g_temporalAA.Invalidate();
+            }
+            else if (wp == VK_OEM_MINUS || wp == VK_SUBTRACT ||
+                     wp == VK_OEM_PLUS || wp == VK_ADD)
+            {
+                const float step = XMConvertToRadians(0.25f);
+                const bool increase = wp == VK_OEM_PLUS || wp == VK_ADD;
+                g_rtSourceAngularRadius = std::clamp(
+                    g_rtSourceAngularRadius + (increase ? step : -step),
+                    XMConvertToRadians(0.05f), XMConvertToRadians(5.0f));
+                g_temporalAA.Invalidate();
+                g_temporalSample = 0;
+            }
+            else if (wp == 'V')
                 g_terrainSys.ToggleWireframe();
             else if (wp == 'C')
                 g_terrainSys.ToggleCulling();

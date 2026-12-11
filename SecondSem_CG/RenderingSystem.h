@@ -51,6 +51,11 @@ public:
 
     DirectX::XMFLOAT3 SunDirection() const { return m_sunDirection; }
     void SetSunDirectionToSun(const DirectX::XMFLOAT3& directionToSun);
+    void SetRayTracingShadowSettings(
+        UINT mode,
+        bool debugVisibility,
+        float sourceAngularRadius,
+        UINT samplesPerPixel);
 
 private:
     void CreateLightingPipeline(ID3D12Device* device, const wchar_t* hlslPath);
