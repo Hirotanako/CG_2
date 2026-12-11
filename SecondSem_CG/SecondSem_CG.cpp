@@ -16,6 +16,7 @@
 #include "AtmosphereSystem.h"
 #include "ObjLoader.h"
 #include "FrustumDebugRenderer.h"
+#include "MeshPipelineSystem.h"
 #include "ParticleSystem.h"
 #include "PostProcessSystem.h"
 #include "RayTracingSystem.h"
@@ -72,6 +73,7 @@ constexpr UINT kDepthSrv = 444;
 constexpr UINT kAtmosphereSceneSrv = 445;
 constexpr UINT kRayTracingTlasSrv = 446;
 constexpr UINT kRayTracingOutputUav = 447;
+constexpr UINT kMeshPipelineSrvBase = 448;
 // Chromatic aberration was the only post effect. Render lighting straight to
 // the swap-chain target to keep terrain silhouettes and colour bands crisp.
 constexpr bool kPostProcessEnabled = false;
@@ -133,6 +135,7 @@ ComPtr<ID3D12Resource> g_depthStencil;
 
 ComPtr<ID3D12CommandAllocator> g_cmdAlloc[kFrameCount];
 ComPtr<ID3D12GraphicsCommandList4> g_cmdList;
+ComPtr<ID3D12GraphicsCommandList6> g_meshCmdList;
 
 ComPtr<ID3D12Fence> g_fence;
 UINT64 g_fenceValue = 0;
@@ -152,7 +155,12 @@ TemporalAA g_temporalAA;
 FrustumDebugRenderer g_frustumDebug;
 AtmosphereSystem g_atmosphere;
 RayTracingSystem g_rayTracing;
+MeshPipelineSystem g_meshPipeline;
 D3D12_RAYTRACING_TIER g_rayTracingTier = D3D12_RAYTRACING_TIER_NOT_SUPPORTED;
+D3D12_MESH_SHADER_TIER g_meshShaderTier = D3D12_MESH_SHADER_TIER_NOT_SUPPORTED;
+bool g_colorMeshlets = false;
+bool g_singleMeshlet = false;
+UINT g_selectedMeshlet = 0;
 RayTracedShadowMode g_rayTracedShadowMode = RayTracedShadowMode::Soft;
 bool g_rayTracedVisibilityDebug = false;
 float g_rtSourceAngularRadius = XMConvertToRadians(1.0f);
@@ -295,6 +303,11 @@ std::wstring AtmosphereShaderPath()
 std::wstring RayTracingShaderPath()
 {
     return ExeDirectory() + L"RayTracing.hlsl";
+}
+
+std::wstring MeshPipelineShaderPath()
+{
+    return ExeDirectory() + L"MeshPipeline.hlsl";
 }
 
 std::filesystem::path FindHighDirectory()
@@ -1861,8 +1874,20 @@ void DrawFrame(float dt)
     g_cmdList->RSSetViewports(1, &viewport);
     g_cmdList->RSSetScissorRects(1, &scissor);
 
-    DrawScene(viewProj);
+    if (!g_meshPipeline.Ready())
+        DrawScene(viewProj);
     DrawCerberus(viewProj);
+    if (g_meshPipeline.Ready())
+    {
+        D3D12_GPU_DESCRIPTOR_HANDLE sponzaTextures =
+            g_srvHeap->GetGPUDescriptorHandleForHeapStart();
+        const XMMATRIX sponzaWorld = MeshWorldTransform();
+        g_meshPipeline.Draw(
+            g_meshCmdList.Get(), g_srvHeap.Get(), g_frameIndex,
+            sponzaWorld, sponzaWorld, viewProj,
+            g_currentViewProjNoJitter, g_previousViewProjNoJitter,
+            sponzaTextures, g_colorMeshlets, g_singleMeshlet, g_selectedMeshlet);
+    }
     DrawWoodRoot(viewProj);
     DrawCubes(viewProj);
     g_terrainSys.Draw(
@@ -1956,10 +1981,17 @@ void DrawFrame(float dt)
         const wchar_t* rtMode = g_rayTracedShadowMode == RayTracedShadowMode::Disabled
             ? L"NONE"
             : (g_rayTracedShadowMode == RayTracedShadowMode::Hard ? L"HARD" : L"SOFT");
-        wchar_t title[768]{};
+        wchar_t title[1024]{};
         swprintf_s(
             title,
-            L"CG2 | DXR [%s] | F1/F2/F3 RT shadow [%s] | J mask [%s] | +/- source %.2f deg | rays %u | TAA [%s] | O atmosphere [%s] | B objects [%s] | G %s | R %.1f | Mie %.1f | arrows sun | F observer [%s] | V wire [%s] | C culling [%s] | nodes %u | triangles %u | culled %u",
+            L"CG2 | Mesh [%s] | K colors [%s] | N single [%s:%u] | vertices %u | triangles %u | meshlets %u | DXR [%s] | F1/F2/F3 shadow [%s] | J mask [%s] | +/- %.2f deg | rays %u | TAA [%s] | O atmosphere [%s] | B objects [%s] | G %s | R %.1f | Mie %.1f | F observer [%s] | V wire [%s] | C culling [%s] | nodes %u | terrain triangles %u | culled %u",
+            g_meshPipeline.Ready() ? L"READY" : L"OFF",
+            g_colorMeshlets ? L"ON" : L"OFF",
+            g_singleMeshlet ? L"ON" : L"OFF",
+            g_selectedMeshlet,
+            g_meshPipeline.VertexCount(),
+            g_meshPipeline.SourceTriangleCount(),
+            g_meshPipeline.MeshletCount(),
             g_rayTracing.Ready() ? L"READY" : L"OFF",
             rtMode,
             g_rayTracedVisibilityDebug ? L"ON" : L"OFF",
@@ -2020,6 +2052,11 @@ void InitD3D(HWND hwnd)
             {
                 g_rayTracingTier = options.RaytracingTier;
                 g_device = candidate;
+                D3D12_FEATURE_DATA_D3D12_OPTIONS7 meshOptions{};
+                if (SUCCEEDED(candidate->CheckFeatureSupport(
+                        D3D12_FEATURE_D3D12_OPTIONS7,
+                        &meshOptions, sizeof(meshOptions))))
+                    g_meshShaderTier = meshOptions.MeshShaderTier;
                 break;
             }
         }
@@ -2071,6 +2108,9 @@ void InitD3D(HWND hwnd)
             D3D12_COMMAND_LIST_TYPE_DIRECT, IID_PPV_ARGS(&g_cmdAlloc[i])));
     ThrowIfFailed(g_device->CreateCommandList(
         0, D3D12_COMMAND_LIST_TYPE_DIRECT, g_cmdAlloc[0].Get(), nullptr, IID_PPV_ARGS(&g_cmdList)));
+    // ID3D12GraphicsCommandList6 adds DispatchMesh. The base command list is
+    // still kept as interface 4 because DXR uses DispatchRays from that level.
+    g_cmdList.As(&g_meshCmdList);
     ThrowIfFailed(g_cmdList->Close());
 
     ThrowIfFailed(g_device->CreateFence(0, D3D12_FENCE_FLAG_NONE, IID_PPV_ARGS(&g_fence)));
@@ -2135,6 +2175,18 @@ void InitD3D(HWND hwnd)
     // Append/Consume counters are uploaded once through the command list.
     ThrowIfFailed(g_cmdAlloc[0]->Reset());
     ThrowIfFailed(g_cmdList->Reset(g_cmdAlloc[0].Get(), nullptr));
+    std::wstring meshPipelineError;
+    if (!g_meshPipeline.Init(
+            g_device.Get(), g_cmdList.Get(), g_meshCmdList.Get(),
+            g_srvHeap.Get(), kMeshPipelineSrvBase, g_srvDescriptorSize,
+            g_mesh.vertices, g_mesh.indices, g_mesh.submeshes,
+            g_mesh.materials, g_matSrvPairBase,
+            MeshPipelineShaderPath().c_str(), meshPipelineError))
+    {
+        MessageBoxW(
+            hwnd, meshPipelineError.c_str(),
+            L"Mesh Pipeline", MB_OK | MB_ICONWARNING);
+    }
     g_particleSys.Init(
         g_device.Get(), g_cmdList.Get(), g_srvHeap.Get(), kParticleSrvBase,
         g_srvDescriptorSize, ParticleShaderPath().c_str(), ParticleEmitterPosition());
@@ -2188,6 +2240,7 @@ void InitD3D(HWND hwnd)
             L"DirectX Raytracing", MB_OK | MB_ICONERROR);
     }
     ExecuteCommandList();
+    g_meshPipeline.ReleaseUploadResources();
     g_particleSys.ReleaseUploadResources();
     g_rayTracing.ReleaseBuildResources();
 }
@@ -2222,6 +2275,25 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
             else if (wp == 'J')
             {
                 g_rayTracedVisibilityDebug = !g_rayTracedVisibilityDebug;
+                g_temporalAA.Invalidate();
+            }
+            else if (wp == 'K')
+            {
+                g_colorMeshlets = !g_colorMeshlets;
+                g_temporalAA.Invalidate();
+            }
+            else if (wp == 'N')
+            {
+                g_singleMeshlet = !g_singleMeshlet;
+                g_temporalAA.Invalidate();
+            }
+            else if ((wp == VK_OEM_COMMA || wp == VK_OEM_PERIOD) &&
+                     g_meshPipeline.MeshletCount() > 0)
+            {
+                const UINT count = g_meshPipeline.MeshletCount();
+                g_selectedMeshlet = wp == VK_OEM_PERIOD
+                    ? (g_selectedMeshlet + 1u) % count
+                    : (g_selectedMeshlet + count - 1u) % count;
                 g_temporalAA.Invalidate();
             }
             else if (wp == VK_OEM_MINUS || wp == VK_SUBTRACT ||

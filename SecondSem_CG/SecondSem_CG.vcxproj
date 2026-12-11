@@ -96,7 +96,7 @@
       <AdditionalLibraryDirectories>$(LibraryPath);%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
     </Link>
     <PostBuildEvent>
-      <Command>copy /Y "$(ProjectDir)Shaders.hlsl" "$(OutDir)" &amp;&amp; copy /Y "$(ProjectDir)Deferred.hlsl" "$(OutDir)" &amp;&amp; copy /Y "$(ProjectDir)Particles.hlsl" "$(OutDir)" &amp;&amp; copy /Y "$(ProjectDir)PostProcess.hlsl" "$(OutDir)" &amp;&amp; copy /Y "$(ProjectDir)Terrain.hlsl" "$(OutDir)" &amp;&amp; copy /Y "$(ProjectDir)TemporalAA.hlsl" "$(OutDir)" &amp;&amp; copy /Y "$(ProjectDir)FrustumDebug.hlsl" "$(OutDir)" &amp;&amp; copy /Y "$(ProjectDir)Atmosphere.hlsl" "$(OutDir)" &amp;&amp; copy /Y "$(ProjectDir)RayTracing.hlsl" "$(OutDir)" &amp;&amp; copy /Y "$(DxcBinDir)dxcompiler.dll" "$(OutDir)" &amp;&amp; copy /Y "$(DxcBinDir)dxil.dll" "$(OutDir)" &amp;&amp; xcopy /E /I /Y "$(ProjectDir)..\High" "$(OutDir)High"</Command>
+      <Command>copy /Y "$(ProjectDir)Shaders.hlsl" "$(OutDir)" &amp;&amp; copy /Y "$(ProjectDir)Deferred.hlsl" "$(OutDir)" &amp;&amp; copy /Y "$(ProjectDir)Particles.hlsl" "$(OutDir)" &amp;&amp; copy /Y "$(ProjectDir)PostProcess.hlsl" "$(OutDir)" &amp;&amp; copy /Y "$(ProjectDir)Terrain.hlsl" "$(OutDir)" &amp;&amp; copy /Y "$(ProjectDir)TemporalAA.hlsl" "$(OutDir)" &amp;&amp; copy /Y "$(ProjectDir)FrustumDebug.hlsl" "$(OutDir)" &amp;&amp; copy /Y "$(ProjectDir)Atmosphere.hlsl" "$(OutDir)" &amp;&amp; copy /Y "$(ProjectDir)RayTracing.hlsl" "$(OutDir)" &amp;&amp; copy /Y "$(ProjectDir)MeshPipeline.hlsl" "$(OutDir)" &amp;&amp; copy /Y "$(DxcBinDir)dxcompiler.dll" "$(OutDir)" &amp;&amp; copy /Y "$(DxcBinDir)dxil.dll" "$(OutDir)" &amp;&amp; xcopy /E /I /Y "$(ProjectDir)..\High" "$(OutDir)High"</Command>
     </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
@@ -116,7 +116,7 @@
       <AdditionalLibraryDirectories>$(LibraryPath);%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
     </Link>
     <PostBuildEvent>
-      <Command>copy /Y "$(ProjectDir)Shaders.hlsl" "$(OutDir)" &amp;&amp; copy /Y "$(ProjectDir)Deferred.hlsl" "$(OutDir)" &amp;&amp; copy /Y "$(ProjectDir)Particles.hlsl" "$(OutDir)" &amp;&amp; copy /Y "$(ProjectDir)PostProcess.hlsl" "$(OutDir)" &amp;&amp; copy /Y "$(ProjectDir)Terrain.hlsl" "$(OutDir)" &amp;&amp; copy /Y "$(ProjectDir)TemporalAA.hlsl" "$(OutDir)" &amp;&amp; copy /Y "$(ProjectDir)FrustumDebug.hlsl" "$(OutDir)" &amp;&amp; copy /Y "$(ProjectDir)Atmosphere.hlsl" "$(OutDir)" &amp;&amp; copy /Y "$(ProjectDir)RayTracing.hlsl" "$(OutDir)" &amp;&amp; copy /Y "$(DxcBinDir)dxcompiler.dll" "$(OutDir)" &amp;&amp; copy /Y "$(DxcBinDir)dxil.dll" "$(OutDir)" &amp;&amp; xcopy /E /I /Y "$(ProjectDir)..\High" "$(OutDir)High"</Command>
+      <Command>copy /Y "$(ProjectDir)Shaders.hlsl" "$(OutDir)" &amp;&amp; copy /Y "$(ProjectDir)Deferred.hlsl" "$(OutDir)" &amp;&amp; copy /Y "$(ProjectDir)Particles.hlsl" "$(OutDir)" &amp;&amp; copy /Y "$(ProjectDir)PostProcess.hlsl" "$(OutDir)" &amp;&amp; copy /Y "$(ProjectDir)Terrain.hlsl" "$(OutDir)" &amp;&amp; copy /Y "$(ProjectDir)TemporalAA.hlsl" "$(OutDir)" &amp;&amp; copy /Y "$(ProjectDir)FrustumDebug.hlsl" "$(OutDir)" &amp;&amp; copy /Y "$(ProjectDir)Atmosphere.hlsl" "$(OutDir)" &amp;&amp; copy /Y "$(ProjectDir)RayTracing.hlsl" "$(OutDir)" &amp;&amp; copy /Y "$(ProjectDir)MeshPipeline.hlsl" "$(OutDir)" &amp;&amp; copy /Y "$(DxcBinDir)dxcompiler.dll" "$(OutDir)" &amp;&amp; copy /Y "$(DxcBinDir)dxil.dll" "$(OutDir)" &amp;&amp; xcopy /E /I /Y "$(ProjectDir)..\High" "$(OutDir)High"</Command>
     </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
@@ -134,7 +134,7 @@
       <AdditionalLibraryDirectories>$(LibraryPath);%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
     </Link>
     <PostBuildEvent>
-      <Command>copy /Y "$(ProjectDir)Shaders.hlsl" "$(OutDir)" &amp;&amp; copy /Y "$(ProjectDir)Deferred.hlsl" "$(OutDir)" &amp;&amp; copy /Y "$(ProjectDir)Particles.hlsl" "$(OutDir)" &amp;&amp; copy /Y "$(ProjectDir)PostProcess.hlsl" "$(OutDir)" &amp;&amp; copy /Y "$(ProjectDir)Terrain.hlsl" "$(OutDir)" &amp;&amp; copy /Y "$(ProjectDir)TemporalAA.hlsl" "$(OutDir)" &amp;&amp; copy /Y "$(ProjectDir)FrustumDebug.hlsl" "$(OutDir)" &amp;&amp; copy /Y "$(ProjectDir)Atmosphere.hlsl" "$(OutDir)" &amp;&amp; copy /Y "$(ProjectDir)RayTracing.hlsl" "$(OutDir)" &amp;&amp; copy /Y "$(DxcBinDir)dxcompiler.dll" "$(OutDir)" &amp;&amp; copy /Y "$(DxcBinDir)dxil.dll" "$(OutDir)" &amp;&amp; xcopy /E /I /Y "$(ProjectDir)..\High" "$(OutDir)High"</Command>
+      <Command>copy /Y "$(ProjectDir)Shaders.hlsl" "$(OutDir)" &amp;&amp; copy /Y "$(ProjectDir)Deferred.hlsl" "$(OutDir)" &amp;&amp; copy /Y "$(ProjectDir)Particles.hlsl" "$(OutDir)" &amp;&amp; copy /Y "$(ProjectDir)PostProcess.hlsl" "$(OutDir)" &amp;&amp; copy /Y "$(ProjectDir)Terrain.hlsl" "$(OutDir)" &amp;&amp; copy /Y "$(ProjectDir)TemporalAA.hlsl" "$(OutDir)" &amp;&amp; copy /Y "$(ProjectDir)FrustumDebug.hlsl" "$(OutDir)" &amp;&amp; copy /Y "$(ProjectDir)Atmosphere.hlsl" "$(OutDir)" &amp;&amp; copy /Y "$(ProjectDir)RayTracing.hlsl" "$(OutDir)" &amp;&amp; copy /Y "$(ProjectDir)MeshPipeline.hlsl" "$(OutDir)" &amp;&amp; copy /Y "$(DxcBinDir)dxcompiler.dll" "$(OutDir)" &amp;&amp; copy /Y "$(DxcBinDir)dxil.dll" "$(OutDir)" &amp;&amp; xcopy /E /I /Y "$(ProjectDir)..\High" "$(OutDir)High"</Command>
     </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
@@ -154,7 +154,7 @@
       <AdditionalLibraryDirectories>$(LibraryPath);%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
     </Link>
     <PostBuildEvent>
-      <Command>copy /Y "$(ProjectDir)Shaders.hlsl" "$(OutDir)" &amp;&amp; copy /Y "$(ProjectDir)Deferred.hlsl" "$(OutDir)" &amp;&amp; copy /Y "$(ProjectDir)Particles.hlsl" "$(OutDir)" &amp;&amp; copy /Y "$(ProjectDir)PostProcess.hlsl" "$(OutDir)" &amp;&amp; copy /Y "$(ProjectDir)Terrain.hlsl" "$(OutDir)" &amp;&amp; copy /Y "$(ProjectDir)TemporalAA.hlsl" "$(OutDir)" &amp;&amp; copy /Y "$(ProjectDir)FrustumDebug.hlsl" "$(OutDir)" &amp;&amp; copy /Y "$(ProjectDir)Atmosphere.hlsl" "$(OutDir)" &amp;&amp; copy /Y "$(ProjectDir)RayTracing.hlsl" "$(OutDir)" &amp;&amp; copy /Y "$(DxcBinDir)dxcompiler.dll" "$(OutDir)" &amp;&amp; copy /Y "$(DxcBinDir)dxil.dll" "$(OutDir)" &amp;&amp; xcopy /E /I /Y "$(ProjectDir)..\High" "$(OutDir)High"</Command>
+      <Command>copy /Y "$(ProjectDir)Shaders.hlsl" "$(OutDir)" &amp;&amp; copy /Y "$(ProjectDir)Deferred.hlsl" "$(OutDir)" &amp;&amp; copy /Y "$(ProjectDir)Particles.hlsl" "$(OutDir)" &amp;&amp; copy /Y "$(ProjectDir)PostProcess.hlsl" "$(OutDir)" &amp;&amp; copy /Y "$(ProjectDir)Terrain.hlsl" "$(OutDir)" &amp;&amp; copy /Y "$(ProjectDir)TemporalAA.hlsl" "$(OutDir)" &amp;&amp; copy /Y "$(ProjectDir)FrustumDebug.hlsl" "$(OutDir)" &amp;&amp; copy /Y "$(ProjectDir)Atmosphere.hlsl" "$(OutDir)" &amp;&amp; copy /Y "$(ProjectDir)RayTracing.hlsl" "$(OutDir)" &amp;&amp; copy /Y "$(ProjectDir)MeshPipeline.hlsl" "$(OutDir)" &amp;&amp; copy /Y "$(DxcBinDir)dxcompiler.dll" "$(OutDir)" &amp;&amp; copy /Y "$(DxcBinDir)dxil.dll" "$(OutDir)" &amp;&amp; xcopy /E /I /Y "$(ProjectDir)..\High" "$(OutDir)High"</Command>
     </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemGroup>
@@ -171,6 +171,7 @@
     <ClCompile Include="FrustumDebugRenderer.cpp" />
     <ClCompile Include="AtmosphereSystem.cpp" />
     <ClCompile Include="RayTracingSystem.cpp" />
+    <ClCompile Include="MeshPipelineSystem.cpp" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Shaders.hlsl" />
@@ -182,6 +183,7 @@
     <None Include="FrustumDebug.hlsl" />
     <None Include="Atmosphere.hlsl" />
     <None Include="RayTracing.hlsl" />
+    <None Include="MeshPipeline.hlsl" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="ParticleSystem.h" />
@@ -191,6 +193,7 @@
     <ClInclude Include="FrustumDebugRenderer.h" />
     <ClInclude Include="AtmosphereSystem.h" />
     <ClInclude Include="RayTracingSystem.h" />
+    <ClInclude Include="MeshPipelineSystem.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

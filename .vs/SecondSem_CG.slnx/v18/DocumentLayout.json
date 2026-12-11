@@ -3,6 +3,14 @@
   "WorkspaceRootPath": "C:\\Users\\JdasK\\Desktop\\CG_2-main\\",
   "Documents": [
     {
+      "AbsoluteMoniker": "D:0:0:{8E6683BA-40C2-4DF6-81D8-344B1CCA09AB}|SecondSem_CG\\SecondSem_CG.vcxproj|C:\\Users\\JdasK\\Desktop\\CG_2-main\\SecondSem_CG\\RayTracingSystem.h||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
+      "RelativeMoniker": "D:0:0:{8E6683BA-40C2-4DF6-81D8-344B1CCA09AB}|SecondSem_CG\\SecondSem_CG.vcxproj|solutionrelative:SecondSem_CG\\RayTracingSystem.h||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{8E6683BA-40C2-4DF6-81D8-344B1CCA09AB}|SecondSem_CG\\SecondSem_CG.vcxproj|C:\\Users\\JdasK\\Desktop\\CG_2-main\\SecondSem_CG\\RayTracingSystem.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}",
+      "RelativeMoniker": "D:0:0:{8E6683BA-40C2-4DF6-81D8-344B1CCA09AB}|SecondSem_CG\\SecondSem_CG.vcxproj|solutionrelative:SecondSem_CG\\RayTracingSystem.cpp||{D0E1A5C6-B359-4E41-9B60-3365922C2A22}"
+    },
+    {
       "AbsoluteMoniker": "D:0:0:{8E6683BA-40C2-4DF6-81D8-344B1CCA09AB}|SecondSem_CG\\SecondSem_CG.vcxproj|C:\\Users\\JdasK\\Desktop\\CG_2-main\\SecondSem_CG\\RayTracing.hlsl||{8B382828-6202-11D1-8870-0000F87579D2}",
       "RelativeMoniker": "D:0:0:{8E6683BA-40C2-4DF6-81D8-344B1CCA09AB}|SecondSem_CG\\SecondSem_CG.vcxproj|solutionrelative:SecondSem_CG\\RayTracing.hlsl||{8B382828-6202-11D1-8870-0000F87579D2}"
     },
@@ -99,19 +107,43 @@
             {
               "$type": "Document",
               "DocumentIndex": 0,
+              "Title": "RayTracingSystem.h",
+              "DocumentMoniker": "C:\\Users\\JdasK\\Desktop\\CG_2-main\\SecondSem_CG\\RayTracingSystem.h",
+              "RelativeDocumentMoniker": "SecondSem_CG\\RayTracingSystem.h",
+              "ToolTip": "C:\\Users\\JdasK\\Desktop\\CG_2-main\\SecondSem_CG\\RayTracingSystem.h",
+              "RelativeToolTip": "SecondSem_CG\\RayTracingSystem.h",
+              "ViewState": "AgIAAFQAAAAAAAAAAAAAAG0AAAA5AAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000680|",
+              "WhenOpened": "2026-12-11T20:45:00.521Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "RayTracingSystem.cpp",
+              "DocumentMoniker": "C:\\Users\\JdasK\\Desktop\\CG_2-main\\SecondSem_CG\\RayTracingSystem.cpp",
+              "RelativeDocumentMoniker": "SecondSem_CG\\RayTracingSystem.cpp",
+              "ToolTip": "C:\\Users\\JdasK\\Desktop\\CG_2-main\\SecondSem_CG\\RayTracingSystem.cpp",
+              "RelativeToolTip": "SecondSem_CG\\RayTracingSystem.cpp",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000677|",
+              "WhenOpened": "2026-12-11T20:44:58.008Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
               "Title": "RayTracing.hlsl",
               "DocumentMoniker": "C:\\Users\\JdasK\\Desktop\\CG_2-main\\SecondSem_CG\\RayTracing.hlsl",
               "RelativeDocumentMoniker": "SecondSem_CG\\RayTracing.hlsl",
               "ToolTip": "C:\\Users\\JdasK\\Desktop\\CG_2-main\\SecondSem_CG\\RayTracing.hlsl",
               "RelativeToolTip": "SecondSem_CG\\RayTracing.hlsl",
-              "ViewState": "AgIAAAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "ViewState": "AgIAAF0AAAAAAAAAAAAAAEAAAAAyAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001001|",
-              "WhenOpened": "2026-12-11T05:17:46.646Z",
-              "EditorCaption": ""
+              "WhenOpened": "2026-12-11T05:17:46.646Z"
             },
             {
               "$type": "Document",
-              "DocumentIndex": 4,
+              "DocumentIndex": 6,
               "Title": "PostProcessSystem.cpp",
               "DocumentMoniker": "C:\\Users\\JdasK\\Desktop\\CG_2-main\\SecondSem_CG\\PostProcessSystem.cpp",
               "RelativeDocumentMoniker": "SecondSem_CG\\PostProcessSystem.cpp",
@@ -123,7 +155,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 6,
+              "DocumentIndex": 8,
               "Title": "Atmosphere.hlsl",
               "DocumentMoniker": "C:\\Users\\JdasK\\Desktop\\CG_2-main\\SecondSem_CG\\Atmosphere.hlsl",
               "RelativeDocumentMoniker": "SecondSem_CG\\Atmosphere.hlsl",
@@ -135,7 +167,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 5,
+              "DocumentIndex": 7,
               "Title": "RenderingSystem.cpp",
               "DocumentMoniker": "C:\\Users\\JdasK\\Desktop\\CG_2-main\\SecondSem_CG\\RenderingSystem.cpp",
               "RelativeDocumentMoniker": "SecondSem_CG\\RenderingSystem.cpp",
@@ -147,7 +179,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 2,
+              "DocumentIndex": 4,
               "Title": "TerrainSystem.cpp",
               "DocumentMoniker": "C:\\Users\\JdasK\\Desktop\\CG_2-main\\SecondSem_CG\\TerrainSystem.cpp",
               "RelativeDocumentMoniker": "SecondSem_CG\\TerrainSystem.cpp",
@@ -159,7 +191,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 7,
+              "DocumentIndex": 9,
               "Title": "Shaders.hlsl",
               "DocumentMoniker": "C:\\Users\\JdasK\\Desktop\\CG_2-main\\SecondSem_CG\\Shaders.hlsl",
               "RelativeDocumentMoniker": "SecondSem_CG\\Shaders.hlsl",
@@ -171,7 +203,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 12,
+              "DocumentIndex": 14,
               "Title": "TemporalAA.hlsl",
               "DocumentMoniker": "C:\\Users\\JdasK\\Desktop\\CG_2-main\\SecondSem_CG\\TemporalAA.hlsl",
               "RelativeDocumentMoniker": "SecondSem_CG\\TemporalAA.hlsl",
@@ -183,7 +215,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 13,
+              "DocumentIndex": 15,
               "Title": "FrustumDebugRenderer.cpp",
               "DocumentMoniker": "C:\\Users\\JdasK\\Desktop\\CG_2-main\\SecondSem_CG\\FrustumDebugRenderer.cpp",
               "RelativeDocumentMoniker": "SecondSem_CG\\FrustumDebugRenderer.cpp",
@@ -195,7 +227,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 1,
+              "DocumentIndex": 3,
               "Title": "SecondSem_CG.cpp",
               "DocumentMoniker": "C:\\Users\\JdasK\\Desktop\\CG_2-main\\SecondSem_CG\\SecondSem_CG.cpp",
               "RelativeDocumentMoniker": "SecondSem_CG\\SecondSem_CG.cpp",
@@ -207,7 +239,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 16,
+              "DocumentIndex": 18,
               "Title": "TerrainSystem.h",
               "DocumentMoniker": "C:\\Users\\JdasK\\Desktop\\CG_2-main\\SecondSem_CG\\TerrainSystem.h",
               "RelativeDocumentMoniker": "SecondSem_CG\\TerrainSystem.h",
@@ -219,7 +251,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 14,
+              "DocumentIndex": 16,
               "Title": "FrustumDebug.hlsl",
               "DocumentMoniker": "C:\\Users\\JdasK\\Desktop\\CG_2-main\\SecondSem_CG\\FrustumDebug.hlsl",
               "RelativeDocumentMoniker": "SecondSem_CG\\FrustumDebug.hlsl",
@@ -231,7 +263,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 10,
+              "DocumentIndex": 12,
               "Title": "Terrain.hlsl",
               "DocumentMoniker": "C:\\Users\\JdasK\\Desktop\\CG_2-main\\SecondSem_CG\\Terrain.hlsl",
               "RelativeDocumentMoniker": "SecondSem_CG\\Terrain.hlsl",
@@ -243,7 +275,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 11,
+              "DocumentIndex": 13,
               "Title": "TextureUtil.cpp",
               "DocumentMoniker": "C:\\Users\\JdasK\\Desktop\\CG_2-main\\SecondSem_CG\\TextureUtil.cpp",
               "RelativeDocumentMoniker": "SecondSem_CG\\TextureUtil.cpp",
@@ -255,7 +287,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 9,
+              "DocumentIndex": 11,
               "Title": "ParticleSystem.cpp",
               "DocumentMoniker": "C:\\Users\\JdasK\\Desktop\\CG_2-main\\SecondSem_CG\\ParticleSystem.cpp",
               "RelativeDocumentMoniker": "SecondSem_CG\\ParticleSystem.cpp",
@@ -267,7 +299,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 8,
+              "DocumentIndex": 10,
               "Title": "GBuffer.cpp",
               "DocumentMoniker": "C:\\Users\\JdasK\\Desktop\\CG_2-main\\SecondSem_CG\\GBuffer.cpp",
               "RelativeDocumentMoniker": "SecondSem_CG\\GBuffer.cpp",
@@ -279,7 +311,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 3,
+              "DocumentIndex": 5,
               "Title": "TemporalAA.cpp",
               "DocumentMoniker": "C:\\Users\\JdasK\\Desktop\\CG_2-main\\SecondSem_CG\\TemporalAA.cpp",
               "RelativeDocumentMoniker": "SecondSem_CG\\TemporalAA.cpp",
@@ -291,7 +323,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 18,
+              "DocumentIndex": 20,
               "Title": "TemporalAA.h",
               "DocumentMoniker": "C:\\Users\\JdasK\\Desktop\\CG_2-main\\SecondSem_CG\\TemporalAA.h",
               "RelativeDocumentMoniker": "SecondSem_CG\\TemporalAA.h",
@@ -303,7 +335,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 15,
+              "DocumentIndex": 17,
               "Title": "AtmosphereSystem.cpp",
               "DocumentMoniker": "C:\\Users\\JdasK\\Desktop\\CG_2-main\\SecondSem_CG\\AtmosphereSystem.cpp",
               "RelativeDocumentMoniker": "SecondSem_CG\\AtmosphereSystem.cpp",
@@ -315,7 +347,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 17,
+              "DocumentIndex": 19,
               "Title": "ObjLoader.cpp",
               "DocumentMoniker": "C:\\Users\\JdasK\\Desktop\\CG_2-main\\SecondSem_CG\\ObjLoader.cpp",
               "RelativeDocumentMoniker": "SecondSem_CG\\ObjLoader.cpp",
@@ -327,7 +359,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 20,
+              "DocumentIndex": 22,
               "Title": "Deferred.hlsl",
               "DocumentMoniker": "C:\\Users\\JdasK\\Desktop\\CG_2-main\\SecondSem_CG\\Deferred.hlsl",
               "RelativeDocumentMoniker": "SecondSem_CG\\Deferred.hlsl",
@@ -339,7 +371,7 @@
             },
             {
               "$type": "Document",
-              "DocumentIndex": 19,
+              "DocumentIndex": 21,
               "Title": "Particles.hlsl",
               "DocumentMoniker": "C:\\Users\\JdasK\\Desktop\\CG_2-main\\SecondSem_CG\\Particles.hlsl",
               "RelativeDocumentMoniker": "SecondSem_CG\\Particles.hlsl",
