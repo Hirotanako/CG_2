@@ -1,0 +1,54 @@
+newmtl 280z_CarPaint
+Kd 0.62 0.035 0.025
+
+newmtl 280z_Lens
+Kd 1.0 1.0 1.0
+map_Kd 280z_Lens_Color.png
+
+newmtl 280z_Windows
+Kd 0.06 0.09 0.11
+
+newmtl 280z_Plastic
+Kd 0.08 0.08 0.08
+
+newmtl 280z_Blackout
+Kd 0.025 0.025 0.025
+
+newmtl 280z_Chrome
+Kd 0.72 0.74 0.76
+
+newmtl 280z_Textures
+Kd 1.0 1.0 1.0
+map_Kd Textures_color.png
+
+newmtl 280z_Carbon
+Kd 1.0 1.0 1.0
+map_Kd Carbon_Color.png
+
+newmtl 280z_Headlight_lamp
+Kd 1.0 1.0 1.0
+map_Kd Headlight_lamp_Color.png
+
+newmtl 280z_Brake_lamp
+Kd 1.0 1.0 1.0
+map_Kd Brake_lamp_Color.png
+
+newmtl 280z_Reverse_lamp
+Kd 1.0 1.0 1.0
+map_Kd Reverse_lamp_Color.png
+
+newmtl 280z_Turnsignal_lamp
+Kd 1.0 1.0 1.0
+map_Kd Turnsignal_lamp_Color.png
+
+newmtl 280z_Brakes
+Kd 1.0 1.0 1.0
+map_Kd 280z_Brakes_Color.png
+
+newmtl SSR_Rim
+Kd 1.0 1.0 1.0
+map_Kd SSR_Color_alternative.png
+
+newmtl SSR_Tire
+Kd 1.0 1.0 1.0
+map_Kd SSR_Tire_Color.png

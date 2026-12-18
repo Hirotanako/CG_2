@@ -39,6 +39,7 @@
 #include <random>
 #include <string>
 #include <unordered_map>
+#include <unordered_set>
 #include <vector>
 
 #pragma comment(lib, "d3d12.lib")
@@ -156,6 +157,9 @@ FrustumDebugRenderer g_frustumDebug;
 AtmosphereSystem g_atmosphere;
 RayTracingSystem g_rayTracing;
 MeshPipelineSystem g_meshPipeline;
+MeshPipelineSystem g_meshPipelineLod1;
+MeshPipelineSystem g_meshPipelineLod2;
+UINT g_activeMeshPipelineLod = 0;
 D3D12_RAYTRACING_TIER g_rayTracingTier = D3D12_RAYTRACING_TIER_NOT_SUPPORTED;
 D3D12_MESH_SHADER_TIER g_meshShaderTier = D3D12_MESH_SHADER_TIER_NOT_SUPPORTED;
 bool g_colorMeshlets = false;
@@ -207,6 +211,15 @@ UINT8* g_woodRootFrameCBMapped = nullptr;
 ComPtr<ID3D12Resource> g_woodRootMatCBUpload;
 XMFLOAT3 g_woodRootLocalCenter{};
 float g_woodRootLocalMinY = 0.0f;
+
+// This model intentionally has no classic vertex/index draw resources: it is
+// uploaded and rendered exclusively by MeshPipelineSystem.
+Obj::LoadedMesh g_meshPipelineMesh{};
+Obj::LoadedMesh g_meshPipelineLod1Mesh{};
+Obj::LoadedMesh g_meshPipelineLod2Mesh{};
+std::vector<uint32_t> g_meshPipelineMaterialSrvIndices;
+XMFLOAT3 g_meshPipelineLocalCenter{};
+float g_meshPipelineLocalMinY = 0.0f;
 
 ComPtr<ID3D12Resource> g_frameCBUpload;
 UINT8* g_frameCBMapped = nullptr;
@@ -726,6 +739,39 @@ std::filesystem::path FindWoodRootObj()
     return {};
 }
 
+std::filesystem::path FindMeshPipelineObj()
+{
+    std::vector<std::filesystem::path> roots;
+    roots.emplace_back(ExeDirectory());
+    try
+    {
+        roots.emplace_back(std::filesystem::current_path());
+    }
+    catch (...)
+    {
+    }
+
+    const size_t initialRootCount = roots.size();
+    for (size_t i = 0; i < initialRootCount; ++i)
+    {
+        std::filesystem::path parent = roots[i];
+        for (int depth = 0; depth < 6 && !parent.empty(); ++depth)
+        {
+            parent = parent.parent_path();
+            roots.push_back(parent);
+        }
+    }
+
+    for (const std::filesystem::path& root : roots)
+    {
+        const std::filesystem::path candidate =
+            root / L"free-datsun-280z" / L"source" / L"Datsun_280Z.obj";
+        if (std::filesystem::exists(candidate))
+            return candidate;
+    }
+    return {};
+}
+
 static bool MaterialPathSuggestUvAnim(const std::wstring& rel)
 {
     std::wstring s = rel;
@@ -748,6 +794,114 @@ static bool MaterialPathSuggestSway(const std::wstring& rel)
     for (wchar_t& c : s)
         c = static_cast<wchar_t>(towlower(static_cast<wint_t>(c)));
     return s.find(L"curtain") != std::wstring::npos;
+}
+
+struct LodClusterKey
+{
+    int32_t x = 0;
+    int32_t y = 0;
+    int32_t z = 0;
+    bool operator==(const LodClusterKey&) const = default;
+};
+
+struct LodClusterKeyHash
+{
+    size_t operator()(const LodClusterKey& key) const noexcept
+    {
+        const uint64_t x = static_cast<uint32_t>(key.x);
+        const uint64_t y = static_cast<uint32_t>(key.y);
+        const uint64_t z = static_cast<uint32_t>(key.z);
+        return static_cast<size_t>(
+            x * 0x9E3779B185EBCA87ull ^
+            y * 0xC2B2AE3D27D4EB4Full ^
+            z * 0x165667B19E3779F9ull);
+    }
+};
+
+Obj::LoadedMesh BuildVertexClusterLod(
+    const Obj::LoadedMesh& source,
+    uint32_t gridResolution)
+{
+    Obj::LoadedMesh result{};
+    result.materials = source.materials;
+    if (source.vertices.empty() || source.indices.empty() || gridResolution == 0)
+        return result;
+
+    XMFLOAT3 minimum{FLT_MAX, FLT_MAX, FLT_MAX};
+    XMFLOAT3 maximum{-FLT_MAX, -FLT_MAX, -FLT_MAX};
+    for (const Obj::MeshVertex& vertex : source.vertices)
+    {
+        minimum.x = (std::min)(minimum.x, vertex.px);
+        minimum.y = (std::min)(minimum.y, vertex.py);
+        minimum.z = (std::min)(minimum.z, vertex.pz);
+        maximum.x = (std::max)(maximum.x, vertex.px);
+        maximum.y = (std::max)(maximum.y, vertex.py);
+        maximum.z = (std::max)(maximum.z, vertex.pz);
+    }
+    const float largestExtent = (std::max)(
+        maximum.x - minimum.x,
+        (std::max)(maximum.y - minimum.y, maximum.z - minimum.z));
+    const float cellSize = (std::max)(largestExtent / gridResolution, 1e-6f);
+
+    for (const Obj::Submesh& sourceSubmesh : source.submeshes)
+    {
+        Obj::Submesh destination{};
+        destination.indexStart = static_cast<uint32_t>(result.indices.size());
+        destination.materialIndex = sourceSubmesh.materialIndex;
+        std::unordered_map<LodClusterKey, uint32_t, LodClusterKeyHash> representatives;
+        std::unordered_set<uint64_t> emittedTriangles;
+
+        const uint32_t end = sourceSubmesh.indexStart + sourceSubmesh.indexCount;
+        for (uint32_t index = sourceSubmesh.indexStart; index + 2u < end; index += 3u)
+        {
+            uint32_t remapped[3]{};
+            bool valid = true;
+            for (uint32_t corner = 0; corner < 3; ++corner)
+            {
+                const uint32_t sourceIndex = source.indices[index + corner];
+                if (sourceIndex >= source.vertices.size())
+                {
+                    valid = false;
+                    break;
+                }
+                const Obj::MeshVertex& vertex = source.vertices[sourceIndex];
+                const LodClusterKey key{
+                    static_cast<int32_t>(std::floor((vertex.px - minimum.x) / cellSize)),
+                    static_cast<int32_t>(std::floor((vertex.py - minimum.y) / cellSize)),
+                    static_cast<int32_t>(std::floor((vertex.pz - minimum.z) / cellSize))};
+                auto found = representatives.find(key);
+                if (found == representatives.end())
+                {
+                    const uint32_t created = static_cast<uint32_t>(result.vertices.size());
+                    result.vertices.push_back(vertex);
+                    representatives.emplace(key, created);
+                    remapped[corner] = created;
+                }
+                else
+                {
+                    remapped[corner] = found->second;
+                }
+            }
+            if (!valid || remapped[0] == remapped[1] ||
+                remapped[1] == remapped[2] || remapped[2] == remapped[0])
+                continue;
+
+            std::array<uint32_t, 3> sorted = {remapped[0], remapped[1], remapped[2]};
+            std::sort(sorted.begin(), sorted.end());
+            const uint64_t triangleKey = static_cast<uint64_t>(sorted[0]) |
+                (static_cast<uint64_t>(sorted[1]) << 21u) |
+                (static_cast<uint64_t>(sorted[2]) << 42u);
+            if (!emittedTriangles.insert(triangleKey).second)
+                continue;
+            result.indices.insert(
+                result.indices.end(), {remapped[0], remapped[1], remapped[2]});
+        }
+        destination.indexCount =
+            static_cast<uint32_t>(result.indices.size()) - destination.indexStart;
+        if (destination.indexCount > 0)
+            result.submeshes.push_back(destination);
+    }
+    return result;
 }
 
 XMMATRIX MeshWorldTransform()
@@ -790,6 +944,57 @@ XMMATRIX WoodRootWorldTransform()
             g_sceneCenter.x + 2.6f,
             floorTranslation + g_woodRootLocalCenter.y * scale,
             g_sceneCenter.z + 1.0f);
+}
+
+XMMATRIX MeshPipelineObjectWorldTransform()
+{
+    // Keep the Datsun in its standard scene position: centered horizontally
+    // and standing with its lowest point directly on the upper Sponza floor.
+    return XMMatrixTranslation(
+               -g_meshPipelineLocalCenter.x,
+               -g_meshPipelineLocalMinY,
+               -g_meshPipelineLocalCenter.z)
+        * XMMatrixTranslation(
+            g_sceneCenter.x,
+            g_particleFloorY,
+            g_sceneCenter.z);
+}
+
+MeshPipelineSystem& MeshPipelineForLod(UINT lod)
+{
+    if (lod == 1u)
+        return g_meshPipelineLod1;
+    if (lod >= 2u)
+        return g_meshPipelineLod2;
+    return g_meshPipeline;
+}
+
+void UpdateMeshPipelineLod(const XMFLOAT3& cameraPosition)
+{
+    const XMMATRIX world = MeshPipelineObjectWorldTransform();
+    const XMVECTOR localCenter = XMLoadFloat3(&g_meshPipelineLocalCenter);
+    const XMVECTOR objectCenter = XMVector3TransformCoord(localCenter, world);
+    const float distance = XMVectorGetX(XMVector3Length(
+        XMVectorSubtract(XMLoadFloat3(&cameraPosition), objectCenter)));
+
+    // Hysteresis prevents rapid LOD oscillation while the camera sits close to
+    // a threshold. LOD0 is the full mesh, LOD1 and LOD2 are clustered meshes.
+    if (g_activeMeshPipelineLod == 0u)
+    {
+        if (distance > 18.0f)
+            g_activeMeshPipelineLod = 1u;
+    }
+    else if (g_activeMeshPipelineLod == 1u)
+    {
+        if (distance < 14.0f)
+            g_activeMeshPipelineLod = 0u;
+        else if (distance > 48.0f)
+            g_activeMeshPipelineLod = 2u;
+    }
+    else if (distance < 42.0f)
+    {
+        g_activeMeshPipelineLod = 1u;
+    }
 }
 
 static bool IsFloorMaterial(UINT materialIndex)
@@ -874,6 +1079,11 @@ bool LoadScene()
     g_woodRootFrameCBUpload.Reset();
     g_woodRootFrameCBMapped = nullptr;
     g_woodRootMatCBUpload.Reset();
+    g_meshPipelineMesh = {};
+    g_meshPipelineLod1Mesh = {};
+    g_meshPipelineLod2Mesh = {};
+    g_meshPipelineMaterialSrvIndices.clear();
+    g_activeMeshPipelineLod = 0;
 
     const std::filesystem::path objPath = FindSponzaObj();
     if (objPath.empty())
@@ -990,6 +1200,50 @@ bool LoadScene()
         &g_woodRootLocalCenter, XMVectorScale(XMVectorAdd(woodRootMin, woodRootMax), 0.5f));
     g_woodRootLocalMinY = XMVectorGetY(woodRootMin);
 
+    const std::filesystem::path meshPipelineObjPath = FindMeshPipelineObj();
+    if (meshPipelineObjPath.empty())
+    {
+        MessageBoxW(
+            g_hwnd,
+            L"Не найден free-datsun-280z\\source\\Datsun_280Z.obj.",
+            L"Mesh Pipeline object", MB_OK | MB_ICONERROR);
+        return false;
+    }
+    if (!Obj::LoadObj(meshPipelineObjPath, g_meshPipelineMesh, err) ||
+        g_meshPipelineMesh.vertices.empty() || g_meshPipelineMesh.indices.empty() ||
+        g_meshPipelineMesh.submeshes.empty())
+    {
+        MessageBoxW(g_hwnd, err.c_str(), L"Datsun OBJ", MB_OK | MB_ICONERROR);
+        return false;
+    }
+
+    XMVECTOR meshPipelineMin = XMVectorSet(FLT_MAX, FLT_MAX, FLT_MAX, 0.0f);
+    XMVECTOR meshPipelineMax = XMVectorSet(-FLT_MAX, -FLT_MAX, -FLT_MAX, 0.0f);
+    for (const Obj::MeshVertex& vertex : g_meshPipelineMesh.vertices)
+    {
+        const XMVECTOR position = XMVectorSet(vertex.px, vertex.py, vertex.pz, 0.0f);
+        meshPipelineMin = XMVectorMin(meshPipelineMin, position);
+        meshPipelineMax = XMVectorMax(meshPipelineMax, position);
+    }
+    XMStoreFloat3(
+        &g_meshPipelineLocalCenter,
+        XMVectorScale(XMVectorAdd(meshPipelineMin, meshPipelineMax), 0.5f));
+    g_meshPipelineLocalMinY = XMVectorGetY(meshPipelineMin);
+
+    // Generate two progressively coarser static meshes once on the CPU. The
+    // original OBJ is retained as LOD0; lower LODs merge nearby vertices and
+    // remove collapsed/duplicate triangles while preserving material ranges.
+    g_meshPipelineLod1Mesh = BuildVertexClusterLod(g_meshPipelineMesh, 96u);
+    g_meshPipelineLod2Mesh = BuildVertexClusterLod(g_meshPipelineMesh, 48u);
+    if (g_meshPipelineLod1Mesh.indices.empty() ||
+        g_meshPipelineLod2Mesh.indices.empty())
+    {
+        MessageBoxW(
+            g_hwnd, L"Не удалось построить LOD1/LOD2 для Datsun.",
+            L"Mesh Pipeline LOD", MB_OK | MB_ICONERROR);
+        return false;
+    }
+
     const std::filesystem::path mtlDir = objPath.parent_path();
     g_matSrvPairBase.assign(g_mesh.materials.size(), 0);
     std::vector<uint8_t> matHasMetallicTex(g_mesh.materials.size(), 0);
@@ -1092,6 +1346,38 @@ bool LoadScene()
         Tex::WriteTexture2DSrv(
             g_device.Get(), g_flatNormalTexture.Get(), g_srvHeap.Get(), materialBase + 3u, g_srvDescriptorSize);
         matHasMetallicTex[i] = 0;
+    }
+
+    // Datsun descriptors are independent of Sponza materials and are consumed
+    // only by MeshPipelineSystem. One descriptor per material is sufficient
+    // because the current Mesh PS samples only diffuse color.
+    g_meshPipelineMaterialSrvIndices.resize(g_meshPipelineMesh.materials.size(), 0u);
+    const std::filesystem::path meshPipelineTextures =
+        meshPipelineObjPath.parent_path().parent_path() / L"textures";
+    for (size_t i = 0; i < g_meshPipelineMesh.materials.size(); ++i)
+    {
+        if (nextSlot >= kCerberusMaterialSrvBase)
+        {
+            MessageBoxW(
+                g_hwnd, L"Недостаточно свободных SRV для материалов Datsun.",
+                L"Mesh Pipeline textures", MB_OK | MB_ICONERROR);
+            return false;
+        }
+        const uint32_t slot = nextSlot++;
+        g_meshPipelineMaterialSrvIndices[i] = slot;
+        const Obj::Material& material = g_meshPipelineMesh.materials[i];
+        if (material.diffuseMapRel.empty())
+        {
+            Tex::WriteTexture2DSrv(
+                g_device.Get(), g_whiteTexture.Get(), g_srvHeap.Get(),
+                slot, g_srvDescriptorSize);
+        }
+        else
+        {
+            bindTextureSlot(
+                slot,
+                meshPipelineTextures / std::filesystem::path(material.diffuseMapRel).filename());
+        }
     }
 
     // The two newly added folders provide complete PBR texture sets. They are
@@ -1874,19 +2160,22 @@ void DrawFrame(float dt)
     g_cmdList->RSSetViewports(1, &viewport);
     g_cmdList->RSSetScissorRects(1, &scissor);
 
-    if (!g_meshPipeline.Ready())
-        DrawScene(viewProj);
+    // Sponza always uses the original vertex/index pipeline.
+    DrawScene(viewProj);
     DrawCerberus(viewProj);
-    if (g_meshPipeline.Ready())
+    UpdateMeshPipelineLod(renderCameraPosition);
+    MeshPipelineSystem& activeMeshPipeline =
+        MeshPipelineForLod(g_activeMeshPipelineLod);
+    if (activeMeshPipeline.Ready())
     {
-        D3D12_GPU_DESCRIPTOR_HANDLE sponzaTextures =
+        D3D12_GPU_DESCRIPTOR_HANDLE meshObjectTextures =
             g_srvHeap->GetGPUDescriptorHandleForHeapStart();
-        const XMMATRIX sponzaWorld = MeshWorldTransform();
-        g_meshPipeline.Draw(
+        const XMMATRIX meshObjectWorld = MeshPipelineObjectWorldTransform();
+        activeMeshPipeline.Draw(
             g_meshCmdList.Get(), g_srvHeap.Get(), g_frameIndex,
-            sponzaWorld, sponzaWorld, viewProj,
+            meshObjectWorld, meshObjectWorld, viewProj,
             g_currentViewProjNoJitter, g_previousViewProjNoJitter,
-            sponzaTextures, g_colorMeshlets, g_singleMeshlet, g_selectedMeshlet);
+            meshObjectTextures, g_colorMeshlets, g_singleMeshlet, g_selectedMeshlet);
     }
     DrawWoodRoot(viewProj);
     DrawCubes(viewProj);
@@ -1984,14 +2273,15 @@ void DrawFrame(float dt)
         wchar_t title[1024]{};
         swprintf_s(
             title,
-            L"CG2 | Mesh [%s] | K colors [%s] | N single [%s:%u] | vertices %u | triangles %u | meshlets %u | DXR [%s] | F1/F2/F3 shadow [%s] | J mask [%s] | +/- %.2f deg | rays %u | TAA [%s] | O atmosphere [%s] | B objects [%s] | G %s | R %.1f | Mie %.1f | F observer [%s] | V wire [%s] | C culling [%s] | nodes %u | terrain triangles %u | culled %u",
-            g_meshPipeline.Ready() ? L"READY" : L"OFF",
+            L"CG2 | Mesh [%s LOD%u] | K colors [%s] | N single [%s:%u] | vertices %u | triangles %u | meshlets %u | DXR [%s] | F1/F2/F3 shadow [%s] | J mask [%s] | +/- %.2f deg | rays %u | TAA [%s] | O atmosphere [%s] | B objects [%s] | G %s | R %.1f | Mie %.1f | F observer [%s] | V wire [%s] | C culling [%s] | nodes %u | terrain triangles %u | culled %u",
+            activeMeshPipeline.Ready() ? L"READY" : L"OFF",
+            g_activeMeshPipelineLod,
             g_colorMeshlets ? L"ON" : L"OFF",
             g_singleMeshlet ? L"ON" : L"OFF",
             g_selectedMeshlet,
-            g_meshPipeline.VertexCount(),
-            g_meshPipeline.SourceTriangleCount(),
-            g_meshPipeline.MeshletCount(),
+            activeMeshPipeline.VertexCount(),
+            activeMeshPipeline.SourceTriangleCount(),
+            activeMeshPipeline.MeshletCount(),
             g_rayTracing.Ready() ? L"READY" : L"OFF",
             rtMode,
             g_rayTracedVisibilityDebug ? L"ON" : L"OFF",
@@ -2176,12 +2466,31 @@ void InitD3D(HWND hwnd)
     ThrowIfFailed(g_cmdAlloc[0]->Reset());
     ThrowIfFailed(g_cmdList->Reset(g_cmdAlloc[0].Get(), nullptr));
     std::wstring meshPipelineError;
-    if (!g_meshPipeline.Init(
-            g_device.Get(), g_cmdList.Get(), g_meshCmdList.Get(),
-            g_srvHeap.Get(), kMeshPipelineSrvBase, g_srvDescriptorSize,
-            g_mesh.vertices, g_mesh.indices, g_mesh.submeshes,
-            g_mesh.materials, g_matSrvPairBase,
-            MeshPipelineShaderPath().c_str(), meshPipelineError))
+    auto initMeshLod = [&](MeshPipelineSystem& system,
+                           const Obj::LoadedMesh& mesh,
+                           UINT srvBase,
+                           const wchar_t* name) {
+        std::wstring error;
+        if (system.Init(
+                g_device.Get(), g_cmdList.Get(), g_meshCmdList.Get(),
+                g_srvHeap.Get(), srvBase, g_srvDescriptorSize,
+                mesh.vertices, mesh.indices, mesh.submeshes, mesh.materials,
+                g_meshPipelineMaterialSrvIndices,
+                MeshPipelineShaderPath().c_str(), error))
+            return true;
+        meshPipelineError = name;
+        meshPipelineError += L": ";
+        meshPipelineError += error;
+        return false;
+    };
+    const bool meshLodsReady =
+        initMeshLod(g_meshPipeline, g_meshPipelineMesh,
+            kMeshPipelineSrvBase, L"LOD0") &&
+        initMeshLod(g_meshPipelineLod1, g_meshPipelineLod1Mesh,
+            kMeshPipelineSrvBase + 4u, L"LOD1") &&
+        initMeshLod(g_meshPipelineLod2, g_meshPipelineLod2Mesh,
+            kMeshPipelineSrvBase + 8u, L"LOD2");
+    if (!meshLodsReady)
     {
         MessageBoxW(
             hwnd, meshPipelineError.c_str(),
@@ -2241,6 +2550,8 @@ void InitD3D(HWND hwnd)
     }
     ExecuteCommandList();
     g_meshPipeline.ReleaseUploadResources();
+    g_meshPipelineLod1.ReleaseUploadResources();
+    g_meshPipelineLod2.ReleaseUploadResources();
     g_particleSys.ReleaseUploadResources();
     g_rayTracing.ReleaseBuildResources();
 }
@@ -2288,9 +2599,10 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
                 g_temporalAA.Invalidate();
             }
             else if ((wp == VK_OEM_COMMA || wp == VK_OEM_PERIOD) &&
-                     g_meshPipeline.MeshletCount() > 0)
+                     MeshPipelineForLod(g_activeMeshPipelineLod).MeshletCount() > 0)
             {
-                const UINT count = g_meshPipeline.MeshletCount();
+                const UINT count =
+                    MeshPipelineForLod(g_activeMeshPipelineLod).MeshletCount();
                 g_selectedMeshlet = wp == VK_OEM_PERIOD
                     ? (g_selectedMeshlet + 1u) % count
                     : (g_selectedMeshlet + count - 1u) % count;
